@@ -9,9 +9,9 @@ export const PARTNERS: { name: string; logo: string; url?: string; light?:boolea
   {name:'Premier Tailor',logo:'/partners/premier-tailor.webp',url:'https://retail.premiergroup.mn/houses/premier-tailor',light:true},
   {name:'Их Хорум',logo:'/partners/ikh-khorum.webp',url:'https://ikhkhorum.mn/mgl'},
   {name:'Leas Spa',logo:'/partners/leas-spa.webp',url:'https://www.leasspa.mn/'},
-  {name:'Бумтан',logo:''},
-  {name:'Jangsu',logo:''},
+  {name:'Бумтан',logo:'/partners/bumtan.webp',light:true},
+  {name:'Jangsu',logo:'/partners/jangsu.webp'},
   {name:'Mustela',logo:'/partners/mustela.webp',url:'https://zint.mn/brand7',light:true},
-  {name:'Монсат',logo:''},
-  {name:'Film Bridge',logo:''},
+  {name:'Монголсат',logo:'/partners/mongolsat.webp',light:true},
+  {name:'Film Bridge',logo:'/partners/film-bridge.webp'},
 ];

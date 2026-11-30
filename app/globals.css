@@ -2703,3 +2703,10 @@ button {
 @media(max-width:600px){.tetris-controls{gap:5px;}.tetris-controls .ghost-button{padding:7px 8px;min-width:40px;}.tetris-controls button:last-child{margin-left:4px;}}
 
 .tetris-lock-instructions {font-size:11px;color:#c4cedd;line-height:1.7;text-align:center;margin:10px 0;}
+
+.partner-logo-light {background:#f5f3ef;border-color:#f5f3ef;}
+.partner-logo img {width:150px;height:60px;max-width:100%;display:block;}
+.partner-name-only {color:#ded7ce;font-size:17px;font-weight:600;text-align:center;letter-spacing:.4px;}
+.partner-logo-track {animation-duration:60s;}
+
+@media(prefers-reduced-motion:reduce){.partner-marquee{overflow-x:auto;mask-image:none;}.partner-logo-set[aria-hidden="true"]{display:none;}}

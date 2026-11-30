@@ -15,8 +15,15 @@ Logos retain their colors and proportions; local WebP copies are resized for the
 | Leas Spa | https://www.leasspa.mn/wp-content/themes/leaspa/images/logo.png |
 | Mustela | https://www.mustelausa.com/cdn/shop/files/Logo.png?v=1613718377&width=500 |
 
-Бумтан, Jangsu, Монсат and Film Bridge render as their approved text names pending
-confirmation of their exact official marks. Do not substitute Монголсат for Монсат,
-or use the international Film Bridge company's logo for the Mongolian distributor.
-An image named Mustela on the distributor site actually depicted Expanscience and
-was rejected, as was Toyota Newsroom's separate site logo.
+The remaining four logo files were supplied directly by Bantan TV on 2026-12-01:
+
+| Partner | Supplied artwork |
+|---|---|
+| Бумтан | Yellow/magenta illustrated mark |
+| Jangsu | Red bull on black |
+| Монголсат | Blue satellite mark with MONGOLSAT wordmark |
+| Film Bridge | White circular film-strip bridge mark |
+
+The supplied MONGOLSAT artwork confirms the earlier Монсат entry should be
+Монголсат. All 13 partners now use logo assets. Supplied artwork is resized with
+its original proportions and colors, without generated replacement logos.

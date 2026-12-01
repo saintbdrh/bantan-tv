@@ -8,6 +8,7 @@ import { useMemo, useState } from 'react';
 import type { AdminUser } from '@/lib/admin';
 import type { AdminBookingRow, AdminStats, AdminUserRow, HeroSetting } from '@/lib/admin-data';
 import { MAX_HERO_SLIDES } from '@/lib/admin-rules';
+import { QuizAdmin } from '@/components/admin/QuizAdmin';
 
 export type AdminMovie = {
   id: string;
@@ -29,11 +30,12 @@ type Props = {
   autoHeroIds: string[];
 };
 
-type Tab = 'overview' | 'hero' | 'users' | 'bookings';
+type Tab = 'overview' | 'hero' | 'quiz' | 'users' | 'bookings';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'overview', label: 'Тойм' },
   { id: 'hero', label: 'Нүүр трейлер' },
+  { id: 'quiz', label: 'Сорил' },
   { id: 'users', label: 'Хэрэглэгчид' },
   { id: 'bookings', label: 'Зар захиалга' },
 ];
@@ -105,6 +107,7 @@ export function AdminPanel({ admin, stats, users, bookings, movies, hero, autoHe
       <main className="admin-main">
         {tab === 'overview' && <Overview stats={stats} />}
         {tab === 'hero' && <HeroEditor movies={movies} hero={hero} autoHeroIds={autoHeroIds} />}
+        {tab === 'quiz' && <QuizAdmin />}
         {tab === 'users' && <UsersTable users={users} total={stats.accounts.total} />}
         {tab === 'bookings' && <BookingsTable bookings={bookings} />}
       </main>

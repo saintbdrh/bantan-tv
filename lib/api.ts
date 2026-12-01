@@ -48,11 +48,15 @@ export async function limitRequests(scope: string, identity: string, max: number
   const window = Math.floor(now / seconds);
   const key = createHash('sha256').update(`${scope}:${identity}:${window}`).digest('hex');
   const db = await getDb();
-  const row = await db.prepare(
-    'INSERT INTO request_limits (key,count,expires_at) VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1 RETURNING count'
-  ).bind(key, now + seconds).first<{count: number}>();
-  // Bounded retention, also removes expired buckets from previous windows.
-  await db.prepare('DELETE FROM request_limits WHERE key IN (SELECT key FROM request_limits WHERE expires_at < ? LIMIT 100)').bind(now).run();
+  // Both statements go in one round trip to the database.
+  const [counted] = await db.batch<{count: number}>([
+    db.prepare(
+      'INSERT INTO request_limits (key,count,expires_at) VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1 RETURNING count'
+    ).bind(key, now + seconds),
+    // Bounded retention, also removes expired buckets from previous windows.
+    db.prepare('DELETE FROM request_limits WHERE key IN (SELECT key FROM request_limits WHERE expires_at < ? LIMIT 100)').bind(now),
+  ]);
+  const row = counted.results[0];
   if (!row || row.count > max) throw new ApiError('Түр хүлээгээд дахин оролдоно уу.', 429);
 }
 

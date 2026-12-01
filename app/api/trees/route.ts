@@ -43,6 +43,15 @@ export async function POST(request: Request) {
       return privateJson(mine);
     }
     const treeId = textField(body, 'treeId', 64);
+    if (body.action === 'rename') {
+      // Only the owner can rename their own tree; the Bantan TV tree's name is fixed.
+      const title = textField(body, 'title', 60);
+      if (!title) throw new ApiError('Гацууртаа нэр өгнө үү.');
+      if (treeId === COMMUNITY_TREE_ID) throw new ApiError('Bantan TV-ийн гацуурын нэрийг өөрчлөх боломжгүй.', 403);
+      const result = await db.prepare('UPDATE trees SET title=? WHERE id=? AND user_id=?').bind(title, treeId, user.id).run();
+      if (!result.meta.changes) throw new ApiError('Зөвхөн өөрийн гацуурын нэрийг өөрчилж болно.', 403);
+      return privateJson({ ok:true, title });
+    }
     if (treeId === COMMUNITY_TREE_ID) {
       if (body.action === 'remove') {
         const ornamentId=textField(body,'ornamentId',64);

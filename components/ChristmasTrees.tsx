@@ -15,6 +15,8 @@ export function ChristmasTrees({ id, embedded=false }: {id?:string;embedded?:boo
   const [notice,setNotice]=useState('');
   const [busy,setBusy]=useState(false);
   const [title,setTitle]=useState('');
+  const [renaming,setRenaming]=useState(false);
+  const [newTitle,setNewTitle]=useState('');
   const [expanded,setExpanded]=useState(false);
   const [selected,setSelected]=useState<number|null>(null);
   const [kind,setKind]=useState<OrnamentKind>('bauble');
@@ -45,7 +47,9 @@ export function ChristmasTrees({ id, embedded=false }: {id?:string;embedded?:boo
       const result=await response.json() as {id?:string;error?:string};
       if(!response.ok) throw new Error(result.error);
       if(body.action==='create') { window.location.href=`/trees/${result.id}`;return; }
-      await load();setMessage('');setSelected(null);
+      await load();
+      if(body.action==='rename') { setRenaming(false);setNotice('Гацуурын нэр шинэчлэгдлээ.');return; }
+      setMessage('');setSelected(null);
       setNotice(body.action==='remove'?'Чимэглэлийг авлаа.':'Таны чимэглэл, мэндчилгээ нэмэгдлээ!');
     } catch(error) {setError(error instanceof Error?error.message:'Алдаа гарлаа.');}
     finally {setBusy(false);}
@@ -66,7 +70,7 @@ export function ChristmasTrees({ id, embedded=false }: {id?:string;embedded?:boo
       {data.trees?.length?<div className="tree-gallery">{data.trees.map(tree=><Link className="tree-preview community-panel" href={`/trees/${tree.id}`} key={tree.id}><div className="mini-tree" aria-hidden="true"><TreeArt mini/></div><h3>{tree.title}</h3><p>{tree.name}</p><span className="tree-count">{tree.count} / 25 чимэглэл</span><span className="tree-visit">Мэндчилгээ үлдээх ↗</span></Link>)}</div>:<div className="community-panel tree-empty"><span aria-hidden="true">🌲</span><h3>Эхний гацуурыг та бүтээгээрэй.</h3><p className="community-muted">Энд найзуудын тань гацуур нэмэгдэнэ.</p></div>}
     </>}
     {id && data?.tree && <>
-      <div className="tree-detail-heading"><div>{!embedded&&<Link href="/trees" className="community-muted">← Гацуурын төгөл</Link>}{community&&<p className="eyebrow">BANTAN CHRISTMAS SQUARE</p>}<h2>{data.tree.title}</h2><p>{data.tree.name} · {data.ornaments?.length ?? 0} чимэглэл</p></div><TreeShareControls id={id} title={data.tree.title} ornaments={(data.ornaments ?? []).map(({slot,kind})=>({slot,kind}))}/></div>
+      <div className="tree-detail-heading"><div>{!embedded&&<Link href="/trees" className="community-muted">← Гацуурын төгөл</Link>}{community&&<p className="eyebrow">BANTAN CHRISTMAS SQUARE</p>}{renaming?<form className="tree-rename" onSubmit={event=>{event.preventDefault();void mutate({action:'rename',treeId:id,title:newTitle});}}><input aria-label="Гацуурын нэр" maxLength={60} required autoFocus value={newTitle} onChange={event=>setNewTitle(event.target.value)} onKeyDown={event=>{if(event.key==='Escape')setRenaming(false);}}/><button className="live-button" disabled={busy || !newTitle.trim() || newTitle.trim()===data.tree.title}>{busy?'Хадгалж байна…':'Хадгалах'}</button><button type="button" className="ghost-button" disabled={busy} onClick={()=>setRenaming(false)}>Болих</button></form>:<div className="tree-title-row"><h2>{data.tree.title}</h2>{mine && !community && <button type="button" className="ghost-button tree-rename-button" onClick={()=>{setNewTitle(data.tree?.title ?? '');setRenaming(true);setNotice('');}}>✎ Нэр засах</button>}</div>}<p>{data.tree.name} · {data.ornaments?.length ?? 0} чимэглэл</p></div><TreeShareControls id={id} title={data.tree.title} ornaments={(data.ornaments ?? []).map(({slot,kind})=>({slot,kind}))}/></div>
       {community&&<div className="official-tree-intro"><p>Бүгдээрээ нэг гацуураа гэрэлтүүлье. Чимэглэл өлгөөд, Монгол даяар дулаахан мэндчилгээ үлдээгээрэй.</p><div className="official-tree-actions"><span>{data.ornaments?.length ?? 0} / {COMMUNITY_TREE_SLOTS.length} мэндчилгээ</span><button type="button" className="live-button" disabled={busy || data.ornaments?.length===slots.length} onClick={()=>{let slot=slots.findIndex((_,index)=>index>0 && !data.ornaments?.some(item=>item.slot===index));if(slot<0 && !data.ornaments?.some(item=>item.slot===0))slot=0;if(slot<0)return;setSelected(slot);setKind(slot===0?'star':'bauble');setError('');setMessage('');document.getElementById(`ornament-editor-${id}`)?.scrollIntoView({behavior:'smooth',block:'center'});}}>Мэндчилгээ өлгөх +</button><button type="button" className="ghost-button" aria-pressed={expanded} onClick={()=>setExpanded(!expanded)}>{expanded?'Бүтнээр нь харах −':'Томруулж харах +'}</button><Link className="ghost-button" href={`/trees/${COMMUNITY_TREE_ID}`}>Их гацуурын холбоос ↗</Link></div><p className="community-muted">Гэрэл, жижиг бөмбөлгүүд нь суурь чимэглэл. Зочдын чимэглэл дээр дарж мэндчилгээг нь уншаарай.</p></div>}
       <div className={`tree-detail-layout ${community?'official-tree-layout':''}`}><div className={`christmas-scene ${community?'official-tree-scene':''}`}><Snowfall/><div ref={board} className={community?`official-tree-scroll ${expanded?'expanded':''}`:'personal-tree-scroll'} tabIndex={community?0:undefined} role={community?'region':undefined} aria-label={community?'Их гацуур — хажуу тийш гүйлгэж бүх байрлалыг үзнэ':undefined}><div className="tree-canvas"><TreeArt community={community}/>
       {slots.map((position,slot)=>{

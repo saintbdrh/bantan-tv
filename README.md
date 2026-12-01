@@ -84,6 +84,16 @@ Pages: Home, Кино, Цуврал, Нэвтрүүлэг, Хөтөлбөр, Ш�
 - Canonical auth routes: `/login`, `/signup` (`/auth` redirects to `/login`).
 - `/search` and `/watch/[id]` are live routes.
 
+## Admin page (`/admin`)
+
+- **Who can open it**: verified accounts whose email is in the Worker variable `ADMIN_EMAILS` (comma-separated; Worker → Settings → Variables and Secrets). Others are sent to `/login` or see "no access". Admins get an "Админ" link on `/account`. Locally, `ADMIN_DEV=1` in `.env.local` opens it without an account; it is ignored by any production build.
+- **Тойм (overview)**: accounts (total, verified, new in 7/30 days, daily chart), page views and visitors per day, most-viewed pages, Tetris/tree activity and ad bookings. Days are Ulaanbaatar days.
+- **Нүүр трейлер**: choose and order up to 12 home-hero slides; "Автомат руу буцаах" goes back to the automatic pick (movies with trailers, own R2 trailers first). Saved in the D1 table `site_settings`; the home page uses it on the next load. Titles later removed from R2 are skipped.
+- **Хэрэглэгчид / Зар захиалга**: searchable account list (no passwords) and the latest bookings.
+- **Page views**: `components/PageViewTracker.tsx` posts each page change to `/api/track`, which adds 1 to `page_views_daily` (day, path). A day cookie (`bantan_seen`) marks a browser as already counted, so `visitors` ≈ distinct browsers per day. No IP, account or device is stored; bots, `/admin` and `/api` are skipped.
+- **Before deploying**: `npm run db:migrate:remote` (migration `0007_admin.sql`), then set `ADMIN_EMAILS`. Without the migration the home page falls back to the automatic hero and the overview shows "—" for traffic.
+- Local `next dev` has no movies (the local R2 bucket is empty), so the trailer list there is empty; choose hero slides on the deployed site.
+
 ## Performance & media (v2)
 
 - **Caching**: Sheet responses and the R2 media index are cached for 5 minutes (`EPG_REVALIDATE_SECONDS` in `lib/epg.ts` and `lib/r2.ts`). Movie pages render at request time because the R2 binding is only available in the Worker runtime.

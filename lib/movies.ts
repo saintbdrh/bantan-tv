@@ -177,6 +177,28 @@ export function moviesWithTrailers(movies: Movie[]): Movie[] {
   return movies.filter((m) => m.trailerVideoUrl || m.trailerUrl || m.youtubeId);
 }
 
+export const AUTO_HERO_SLIDES = 8;
+
+/** The automatic hero: movies with a trailer, our own R2 trailers first. */
+export function autoHeroMovies(movies: Movie[]): Movie[] {
+  const trailers = moviesWithTrailers(movies);
+  const pool = trailers.length ? trailers : movies;
+  return pool
+    .slice()
+    .sort((a, b) => Number(!!b.trailerVideoUrl) - Number(!!a.trailerVideoUrl))
+    .slice(0, AUTO_HERO_SLIDES);
+}
+
+/**
+ * The home hero: the admin's choice in its order (titles that no longer exist
+ * are skipped), or the automatic pick when nothing usable is chosen.
+ */
+export function heroMovies(movies: Movie[], chosenIds: string[]): Movie[] {
+  const byId = new Map(movies.map((m) => [m.id, m]));
+  const chosen = chosenIds.map((id) => byId.get(id)).filter((m): m is Movie => !!m);
+  return chosen.length ? chosen : autoHeroMovies(movies);
+}
+
 export function getTrailerEmbedSrc(movie: Movie): string | null {
   if (movie.trailerUrl) {
     // Drive preview is already an embeddable URL

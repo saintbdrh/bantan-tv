@@ -7,19 +7,16 @@ import { GamesSection } from '@/components/GamesSection';
 import { PartnerBanner } from '@/components/PartnerBanner';
 import { PartnerLogos } from '@/components/PartnerLogos';
 import { CommunityLinks } from '@/components/CommunityLinks';
-import { getMovies, moviesWithTrailers, withPosters } from '@/lib/movies';
+import { getMovies, heroMovies as pickHeroMovies, withPosters } from '@/lib/movies';
+import { getHeroMovieIds } from '@/lib/admin-data';
 import { GENRES } from '@/lib/genres';
 
 export default async function HomePage() {
-  const movies = withPosters(await getMovies());
+  const [allMovies, heroIds] = await Promise.all([getMovies(), getHeroMovieIds()]);
+  const movies = withPosters(allMovies);
 
-  const trailers = moviesWithTrailers(movies);
-  const heroPool = trailers.length ? trailers : movies;
-  // Movies with our own R2 trailer go first, so the hero plays from R2 rather than Drive.
-  const heroMovies = heroPool
-    .slice()
-    .sort((a, b) => Number(!!b.trailerVideoUrl) - Number(!!a.trailerVideoUrl))
-    .slice(0, 8);
+  // Slides chosen on /admin, else movies with trailers (own R2 trailers first).
+  const heroMovies = pickHeroMovies(movies, heroIds);
 
   const genreRows = GENRES.map((genre) => ({
     genre,

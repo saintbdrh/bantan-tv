@@ -89,10 +89,12 @@ export function act(state: Game, action: Action) {
   }
   if(adjusted && wasGrounded && state.lockResets<MAX_LOCK_RESETS){state.lockTicks=0;state.lockResets++;}
 }
+/** Ticks per one-row fall at this many cleared lines (also used to animate the fall). */
+export function gravityTicks(lines: number) { return Math.max(2, 12 - Math.floor(lines / 10)); }
 export function step(state: Game) {
   if (state.over) return;
   state.tick++;
-  const gravity = Math.max(2, 12 - Math.floor(state.lines / 10));
+  const gravity = gravityTicks(state.lines);
   if (state.tick % gravity === 0) {
     // Gravity does not cancel a successful rotation for T-spin detection.
     if(fits(state,state.piece,state.x,state.y+1))state.y++;

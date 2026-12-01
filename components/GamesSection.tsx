@@ -1,19 +1,12 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { useState } from 'react';
-import { genreLabel } from '@/lib/genres';
 import { canOptimize } from '@/lib/images';
 import { Movie } from '@/types';
 
 type GameMovie = Pick<Movie, 'id' | 'title' | 'localTitle' | 'description' | 'year' | 'genres' | 'poster' | 'backdrop'>;
-
-type QuizQuestion = {
-  prompt: string;
-  answer: string;
-  choices: string[];
-  clue?: string;
-};
 
 function shuffle<T>(items: T[]): T[] {
   const shuffled = items.slice();
@@ -22,71 +15,6 @@ function shuffle<T>(items: T[]): T[] {
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
   return shuffled;
-}
-
-function makeChoices(values: string[], answer: string): string[] {
-  const alternatives = Array.from(new Set(values.filter((value) => value !== answer)));
-  return shuffle([answer, ...shuffle(alternatives).slice(0, 3)]);
-}
-
-function createQuestion(movies: GameMovie[]): QuizQuestion | null {
-  const questions: QuizQuestion[] = [];
-
-  const withYears = movies.filter((movie) => movie.year);
-  withYears.forEach((movie) => {
-    const years = Array.from(new Set(withYears.map((item) => item.year).filter((year): year is number => !!year)));
-    if (years.length > 1) {
-      questions.push({
-        prompt: `${movie.title} кино хэдэн онд гарсан бэ?`,
-        answer: String(movie.year),
-        choices: makeChoices(years.map(String), String(movie.year)),
-      });
-    }
-  });
-
-  const withGenres = movies.filter((movie) => movie.genres.length > 0);
-  const genres = Array.from(new Set(withGenres.flatMap((movie) => movie.genres.map(genreLabel))));
-  if (genres.length > 1) {
-    withGenres.forEach((movie) => {
-      const answer = genreLabel(movie.genres[0]);
-      questions.push({
-        prompt: `${movie.title} киноны үндсэн төрөл аль вэ?`,
-        answer,
-        choices: makeChoices(genres, answer),
-      });
-    });
-  }
-
-  const withLocalTitles = movies.filter((movie) => movie.localTitle);
-  const localTitles = Array.from(new Set(withLocalTitles.map((movie) => movie.localTitle).filter((title): title is string => !!title)));
-  if (localTitles.length > 1) {
-    withLocalTitles.forEach((movie) => {
-      const answer = movie.localTitle;
-      if (!answer) return;
-      questions.push({
-        prompt: `"${movie.title}" киноны монгол нэр аль вэ?`,
-        answer,
-        choices: makeChoices(localTitles, answer),
-      });
-    });
-  }
-
-  const withDescriptions = movies.filter((movie) => movie.description.length > 30);
-  if (withDescriptions.length > 1) {
-    withDescriptions.forEach((movie) => {
-      questions.push({
-        prompt: 'Энэ үйл явдал аль кинонд гардаг вэ?',
-        answer: movie.title,
-        choices: makeChoices(movies.map((item) => item.title), movie.title),
-        clue: movie.description,
-      });
-    });
-  }
-
-  const validQuestions = questions.filter(
-    (question) => question.choices.length > 1 && question.choices.includes(question.answer)
-  );
-  return validQuestions.length ? validQuestions[Math.floor(Math.random() * validQuestions.length)] : null;
 }
 
 function pickMovie(movies: GameMovie[]): GameMovie | null {
@@ -100,71 +28,25 @@ function pickChoices(movies: GameMovie[], answer: GameMovie): GameMovie[] {
   ]);
 }
 
-function QuizGame({ movies }: { movies: GameMovie[] }) {
-  const [question, setQuestion] = useState<QuizQuestion | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [score, setScore] = useState(0);
-  const [answered, setAnswered] = useState(0);
-  const [started, setStarted] = useState(false);
-
-  const start = () => {
-    setStarted(true);
-    setQuestion(createQuestion(movies));
-    setSelected(null);
-  };
-
-  const answer = (choice: string) => {
-    if (selected !== null) return;
-    setSelected(choice);
-    setAnswered((count) => count + 1);
-    if (choice === question?.answer) setScore((count) => count + 1);
-  };
-
+/** The quiz lives on /quiz (daily challenge, practice rounds, leaderboard). */
+function QuizTeaser() {
   return (
-    <article className="game-card">
+    <article className="game-card quiz-teaser">
       <div className="game-card-top">
         <span className="game-icon" aria-hidden="true"></span>
-        <span className="game-count">КИНО QUIZ</span>
+        <span className="game-count">ӨДРИЙН СОРИЛ</span>
       </div>
       <h3 className="game-card-title">Кино мэдлэгээ сорь</h3>
-      <p className="game-card-copy">Киноны он, төрөл, монгол нэр, үйл явдлыг таагаарай.</p>
-      <p className="game-score" aria-live="polite">Оноо: {score} / {answered}</p>
-
-      {question ? (
-        <div className="game-question">
-          <p className="game-prompt">{question.prompt}</p>
-          {question.clue && <p className="game-clue">{question.clue}</p>}
-          <div className="game-choices">
-            {question.choices.map((choice) => {
-              const isCorrect = selected !== null && choice === question.answer;
-              const isWrong = selected === choice && choice !== question.answer;
-              return (
-                <button
-                  type="button"
-                  className={`game-choice${isCorrect ? ' is-correct' : ''}${isWrong ? ' is-wrong' : ''}`}
-                  key={choice}
-                  onClick={() => answer(choice)}
-                  disabled={selected !== null}
-                >
-                  {choice}
-                </button>
-              );
-            })}
-          </div>
-          {selected !== null && (
-            <div className="game-result" role="status">
-              {selected === question.answer ? 'Зөв хариуллаа!' : `Зөв хариулт: ${question.answer}`}
-            </div>
-          )}
-          {selected !== null && (
-            <button type="button" className="game-action" onClick={start}>Дараагийн асуулт</button>
-          )}
-        </div>
-      ) : started ? (
-        <p className="game-result" role="status">Асуулт үүсгэхэд киноны мэдээлэл дутуу байна.</p>
-      ) : (
-        <button type="button" className="game-action" onClick={start}>Тоглож эхлэх</button>
-      )}
+      <p className="game-card-copy">Холливуд, солонгос, анимэ, монгол кино — өдөр бүр шинэ 10 асуулт, амархнаас хэцүү рүү. 15 секундэд хариулж, өдрийн шилдэг болоорой.</p>
+      <ul className="quiz-teaser-points">
+        <li>⏱ 15 сек</li>
+        <li>🔥 Цувааны бонус</li>
+        <li>🏆 Өдрийн самбар</li>
+      </ul>
+      <div className="quiz-teaser-actions">
+        <Link href="/quiz" className="game-action">Өнөөдрийн сорил →</Link>
+        <Link href="/quiz" className="quiz-teaser-link">Дасгал тоглох</Link>
+      </div>
     </article>
   );
 }
@@ -257,7 +139,7 @@ export function GamesSection({ movies }: { movies: GameMovie[] }) {
           </div>
         </div>
         <div className="games-grid">
-          <QuizGame movies={movies} />
+          <QuizTeaser />
           <PosterGame movies={movies} />
         </div>
       </div>

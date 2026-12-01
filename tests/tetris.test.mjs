@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, act, step, replay, WIDTH, HEIGHT, SHAPES, LOCK_DELAY_TICKS, MAX_LOCK_RESETS, landingY } from '../lib/tetris.ts';
+import { newGame, act, step, replay, WIDTH, HEIGHT, SHAPES, LOCK_DELAY_TICKS, MAX_LOCK_RESETS, landingY, gravityTicks } from '../lib/tetris.ts';
 
 test('server replay exactly reproduces client moves and gravity',()=>{
   const seed=938429;
@@ -67,6 +67,19 @@ test('a rotated T-slot double is recognized and awarded on lock',()=>{
   act(g,'rotate');assert.equal(g.rotation,2);act(g,'down');
   for(let i=0;i<LOCK_DELAY_TICKS;i++)step(g);
   assert.equal(g.lines,2);assert.equal(g.score,1200);assert.equal(g.lastClear,'T-SPIN × 2');
+});
+test('blocked sideways and soft-drop moves change nothing, so the client may skip recording them',()=>{
+  const g=newGame(77);
+  while(g.x>0)act(g,'left');
+  const atWall=structuredClone(g);act(g,'left');assert.deepEqual(g,atWall);
+  while(g.x+g.piece[0].length<WIDTH)act(g,'right');
+  const atRight=structuredClone(g);act(g,'right');assert.deepEqual(g,atRight);
+  g.y=landingY(g);g.lockTicks=3;g.lockResets=2;
+  const onFloor=structuredClone(g);act(g,'down');assert.deepEqual(g,onFloor);
+});
+test('gravity helper matches the replayed fall speed',()=>{
+  assert.equal(gravityTicks(0),12);assert.equal(gravityTicks(25),10);assert.equal(gravityTicks(500),2);
+  const g=newGame(3);for(let i=0;i<11;i++)step(g);assert.equal(g.y,0);step(g);assert.equal(g.y,1);
 });
 test('landing preview does not mutate state and hard drop still locks immediately',()=>{
   const g=newGame(98);const before=structuredClone(g);const y=landingY(g);assert(y>g.y);assert.deepEqual(g,before);act(g,'drop');assert(g.board.some(r=>r.some(Boolean)));

@@ -94,6 +94,16 @@ Pages: Home, Кино, Цуврал, Нэвтрүүлэг, Хөтөлбөр, Ш�
 - **Before deploying**: `npm run db:migrate:remote` (migration `0007_admin.sql`), then set `ADMIN_EMAILS`. Without the migration the home page falls back to the automatic hero and the overview shows "—" for traffic.
 - Local `next dev` has no movies (the local R2 bucket is empty), so the trailer list there is empty; choose hero slides on the deployed site.
 
+## Movie quiz (`/quiz`)
+
+- **Daily challenge**: the same 10 questions for everyone each Ulaanbaatar day, one attempt per signed-in player, today's top 10 on the page. The set is built from the catalogue on the first request of the day and stored in D1 (`quiz_daily`), so later catalogue changes don't change it. Runs live in `quiz_runs` (migration `0008_quiz.sql`).
+- **Cheat-resistant**: the browser gets questions without answers; `/api/quiz` starts each question's 15-second clock on the server, grades answers, refuses repeats/skips (409) and counts late answers (over 15 s + 1.5 s grace) as timed out. Reloading keeps the clock running.
+- **Question bank** (`quiz_questions`, migration `0009_quiz_bank.sql`): general movie trivia (Hollywood, Korean, Asian, animation, Mongolian, classics, Oscars…) with a difficulty and an optional "Мэдсэн үү?" fact shown after answering. 60 starter questions (`lib/quiz-seed.ts`) are inserted once on first use. Admins add/edit/disable questions on **/admin → Сорил**, which also shows each question's right-answer rate and today's set.
+- **Daily set**: 3 easy, 4 medium, 3 hard, least recently used first, choices shuffled. If the bank runs short it is topped up with Bantan catalogue questions (plot, poster, Mongolian title). Editing the bank changes tomorrow's quiz, not today's (stored in `quiz_daily`).
+- **Practice**: random bank rounds (never today's daily questions), played in the browser, for guests too, nothing saved.
+- **Scoring** (`lib/quiz.ts`): 100 per right answer, +10 per second left, +50 from the third right answer in a row. After each daily answer players see the fact and "X% answered right".
+- `npm test` covers determinism, the easy→hard pick and rotation, admin input validation, every starter question, and scoring.
+
 ## Performance & media (v2)
 
 - **Caching**: Sheet responses and the R2 media index are cached for 5 minutes (`EPG_REVALIDATE_SECONDS` in `lib/epg.ts` and `lib/r2.ts`). Movie pages render at request time because the R2 binding is only available in the Worker runtime.

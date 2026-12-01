@@ -59,11 +59,15 @@ const fromRow = (r: BankRow): AdminBankQuestion => ({
 
 const SEEDED_KEY = 'quiz_seeded';
 
+// Remembered per Worker instance: once seeded, always seeded (saves a database round trip).
+let seeded = false;
+
 /** Inserts the starter questions the first time the bank is used (never again, even if they are deleted). */
 async function ensureSeeded() {
+  if (seeded) return;
   const db = await getDb();
   const done = await db.prepare('SELECT 1 AS x FROM site_settings WHERE key = ?').bind(SEEDED_KEY).first();
-  if (done) return;
+  if (done) { seeded = true; return; }
   const now = new Date().toISOString();
   const insert = db.prepare(
     `INSERT INTO quiz_questions (id, prompt, clue, image, choices, answer_index, difficulty, category, fact, active, created_at, updated_at, updated_by)
@@ -74,6 +78,7 @@ async function ensureSeeded() {
     ...rows.map((q) => insert.bind(q.id, q.prompt, q.clue ?? null, q.image ?? null, JSON.stringify(q.choices), q.answerIndex, q.difficulty, q.category, q.fact ?? null, now, now)),
     db.prepare(`INSERT INTO site_settings (key, value, updated_at, updated_by) VALUES (?, 'true', ?, 'starter') ON CONFLICT(key) DO NOTHING`).bind(SEEDED_KEY, now),
   ]);
+  seeded = true;
 }
 
 export async function listBank(): Promise<AdminBankQuestion[]> {
@@ -139,6 +144,21 @@ async function catalogueQuestions(seed: number, count: number): Promise<Question
 }
 
 // ---------------------------------------------------------------- daily set
+//
+// The database is in Western Europe and visitors are mostly in Mongolia, so every
+// query is a long round trip. Reads that don't depend on each other run at the
+// same time, and writes go out as one batch.
+
+// Today's set never changes once stored, so each Worker instance keeps it after
+// the first read. (Values only, never promises: a promise started by one request
+// must not be awaited by another on Workers.)
+const dailyCache = new Map<string, Question[]>();
+
+function remember(day: string, questions: Question[]) {
+  dailyCache.clear();
+  dailyCache.set(day, questions);
+  return questions;
+}
 
 /**
  * Today's shared question set: from the bank (easy → hard, least recently used
@@ -146,13 +166,15 @@ async function catalogueQuestions(seed: number, count: number): Promise<Question
  * Stored on first use, so later edits to the bank don't change today's quiz.
  */
 export async function getDailySet(day: string): Promise<Question[]> {
+  const cached = dailyCache.get(day);
+  if (cached) return cached;
   const db = await getDb();
   const read = async () => {
     const row = await db.prepare('SELECT questions FROM quiz_daily WHERE day = ?').bind(day).first<{ questions: string }>();
     return row ? (JSON.parse(row.questions) as Question[]) : null;
   };
   const existing = await read();
-  if (existing) return existing;
+  if (existing) return remember(day, existing);
   const seed = seedFrom(`bantan-quiz:${day}`);
   const fromBank = pickDaily(await activeBank(), seed);
   const questions = [...fromBank, ...(await catalogueQuestions(seed, ROUND_SIZE - fromBank.length))].slice(0, ROUND_SIZE);
@@ -165,14 +187,16 @@ export async function getDailySet(day: string): Promise<Question[]> {
   if (stored.meta.changes && ids.length) {
     await db.prepare(`UPDATE quiz_questions SET last_used_day = ? WHERE id IN (${ids.map(() => '?').join(',')})`).bind(day, ...ids).run();
   }
-  return (await read()) ?? questions;
+  // Another request may have stored a different set a moment earlier: use whichever won.
+  return remember(day, (await read()) ?? questions);
 }
 
 /** A practice round (answers included, played in the browser). Never contains today's daily questions. */
 export async function practiceSet(day: string): Promise<Question[]> {
-  const today = new Set((await getDailySet(day)).map((q) => q.id).filter(Boolean));
+  const [daily, active] = await Promise.all([getDailySet(day), activeBank()]);
+  const today = new Set(daily.map((q) => q.id).filter(Boolean));
   const seed = Math.floor(Math.random() * 2 ** 32);
-  const bank = (await activeBank()).filter((b) => !today.has(b.id)).map((b) => ({ ...b, lastUsedDay: null }));
+  const bank = active.filter((b) => !today.has(b.id)).map((b) => ({ ...b, lastUsedDay: null }));
   const fromBank = pickDaily(bank, seed);
   return [...fromBank, ...(await catalogueQuestions(seed, ROUND_SIZE - fromBank.length))].slice(0, ROUND_SIZE);
 }
@@ -183,6 +207,7 @@ type RunRow = {
   id: string; current: number; served_at: number | null; score: number; correct: number;
   streak: number; best_streak: number; answers: string; finished_at: number | null;
 };
+const RUN_COLUMNS = 'id, current, served_at, score, correct, streak, best_streak, answers, finished_at';
 
 export type RunView = { current: number; total: number; score: number; correct: number; streak: number; bestStreak: number; finished: boolean };
 export type ServedQuestion = { index: number; question: PublicQuestion; timeLeftMs: number };
@@ -193,43 +218,45 @@ const view = (run: RunRow, total: number): RunView => ({
 
 async function loadRun(userId: string, day: string): Promise<RunRow | null> {
   const db = await getDb();
-  return db
-    .prepare('SELECT id, current, served_at, score, correct, streak, best_streak, answers, finished_at FROM quiz_runs WHERE user_id = ? AND day = ?')
-    .bind(userId, day)
-    .first<RunRow>();
+  return db.prepare(`SELECT ${RUN_COLUMNS} FROM quiz_runs WHERE user_id = ? AND day = ?`).bind(userId, day).first<RunRow>();
+}
+
+/** The question on screen, if its clock is running. */
+function servedQuestion(set: Question[], run: RunRow): ServedQuestion | null {
+  const q = set[run.current];
+  if (!q || run.served_at === null || run.finished_at !== null) return null;
+  return { index: run.current, question: publicQuestion(q), timeLeftMs: Math.max(0, QUESTION_MS - (Date.now() - run.served_at)) };
 }
 
 /** The player's run today (without starting one). */
-export async function currentRun(userId: string, day: string, total: number) {
-  const run = await loadRun(userId, day);
+export async function currentRun(userId: string, day: string) {
+  const [set, run] = await Promise.all([getDailySet(day), loadRun(userId, day)]);
   if (!run) return { run: null, question: null };
-  return { run: view(run, total), question: run.served_at !== null && run.finished_at === null ? await served(run, day) : null };
-}
-
-async function served(run: RunRow, day: string): Promise<ServedQuestion | null> {
-  const q = (await getDailySet(day))[run.current];
-  if (!q || run.served_at === null) return null;
-  return { index: run.current, question: publicQuestion(q), timeLeftMs: Math.max(0, QUESTION_MS - (Date.now() - run.served_at)) };
+  return { run: view(run, set.length), question: servedQuestion(set, run) };
 }
 
 /**
  * Starts (or resumes) today's run and shows the current question. The question's
  * clock starts on the server the first time it is shown; a reload does not reset it.
+ * `verified` is the caller's session and rate-limit check: it runs alongside the
+ * reads, and nothing is written until it has passed.
  */
-export async function play(userId: string, day: string) {
-  const db = await getDb();
-  const set = await getDailySet(day);
+export async function play(userId: string, day: string, verified: Promise<unknown>) {
+  const [, set, existing] = await Promise.all([verified, getDailySet(day), loadRun(userId, day)]);
   if (set.length < ROUND_SIZE) throw new Error('QUIZ_UNAVAILABLE');
-  await db
-    .prepare('INSERT INTO quiz_runs (id, user_id, day, started_at) VALUES (?, ?, ?, ?) ON CONFLICT(user_id, day) DO NOTHING')
-    .bind(randomUUID(), userId, day, Date.now())
-    .run();
-  let run = (await loadRun(userId, day))!;
-  if (run.finished_at === null && run.served_at === null) {
-    await db.prepare('UPDATE quiz_runs SET served_at = ? WHERE id = ? AND served_at IS NULL AND current = ?').bind(Date.now(), run.id, run.current).run();
-    run = (await loadRun(userId, day))!;
+  let run = existing;
+  if (!run || (run.finished_at === null && run.served_at === null)) {
+    // Create the run if needed, start the clock and read it back, in one round trip.
+    const db = await getDb();
+    const now = Date.now();
+    const results = await db.batch<RunRow>([
+      db.prepare('INSERT INTO quiz_runs (id, user_id, day, started_at) VALUES (?, ?, ?, ?) ON CONFLICT(user_id, day) DO NOTHING').bind(randomUUID(), userId, day, now),
+      db.prepare('UPDATE quiz_runs SET served_at = ? WHERE user_id = ? AND day = ? AND served_at IS NULL AND finished_at IS NULL').bind(now, userId, day),
+      db.prepare(`SELECT ${RUN_COLUMNS} FROM quiz_runs WHERE user_id = ? AND day = ?`).bind(userId, day),
+    ]);
+    run = results[2].results[0];
   }
-  return { run: view(run, set.length), question: run.finished_at === null ? await served(run, day) : null };
+  return { run: view(run, set.length), question: servedQuestion(set, run) };
 }
 
 export type AnswerResult = {
@@ -239,11 +266,9 @@ export type AnswerResult = {
   rate?: number;
 };
 
-/** Grades the answer to the question on screen (choice null = time ran out). */
-export async function answer(userId: string, day: string, index: number, choice: number | null): Promise<AnswerResult> {
-  const db = await getDb();
-  const set = await getDailySet(day);
-  const run = await loadRun(userId, day);
+/** Grades the answer to the question on screen (choice null = time ran out). `verified` as in play(). */
+export async function answer(userId: string, day: string, index: number, choice: number | null, verified: Promise<unknown>): Promise<AnswerResult> {
+  const [, set, run] = await Promise.all([verified, getDailySet(day), loadRun(userId, day)]);
   if (!run || run.finished_at !== null || run.served_at === null || run.current !== index) throw new Error('QUIZ_STALE');
   const question = set[index];
   if (!question) throw new Error('QUIZ_STALE');
@@ -253,49 +278,66 @@ export async function answer(userId: string, day: string, index: number, choice:
   answers.push({ choice, correct: result.correct, points: result.points, ms: elapsed });
   const next = index + 1;
   const finished = next >= set.length ? Date.now() : null;
-  const update = await db
-    .prepare(
-      `UPDATE quiz_runs SET current = ?, served_at = NULL, score = score + ?, correct = correct + ?, streak = ?,
-         best_streak = MAX(best_streak, ?), answers = ?, finished_at = ?
-       WHERE id = ? AND current = ? AND served_at = ?`
-    )
-    .bind(next, result.points, result.correct ? 1 : 0, result.streak, result.streak, JSON.stringify(answers), finished, run.id, index, run.served_at)
-    .run();
-  if (!update.meta.changes) throw new Error('QUIZ_STALE'); // answered twice at once
-  let rate: number | undefined;
+
+  // One transaction. Both writes only apply while the run is still on this
+  // question, so an answer sent twice at once is counted once.
+  const db = await getDb();
+  const statements: D1PreparedStatement[] = [];
   if (question.id) {
-    const stats = await db
-      .prepare('UPDATE quiz_questions SET shown = shown + 1, correct = correct + ? WHERE id = ? RETURNING shown, correct')
-      .bind(result.correct ? 1 : 0, question.id)
-      .first<{ shown: number; correct: number }>();
-    if (stats && stats.shown >= 3) rate = Math.round((stats.correct / stats.shown) * 100);
+    statements.push(
+      db
+        .prepare(
+          `UPDATE quiz_questions SET shown = shown + 1, correct = correct + ?
+           WHERE id = ? AND EXISTS (SELECT 1 FROM quiz_runs WHERE id = ? AND current = ? AND served_at = ?)
+           RETURNING shown, correct`
+        )
+        .bind(result.correct ? 1 : 0, question.id, run.id, index, run.served_at)
+    );
   }
-  const after = (await loadRun(userId, day))!;
+  statements.push(
+    db
+      .prepare(
+        `UPDATE quiz_runs SET current = ?, served_at = NULL, score = score + ?, correct = correct + ?, streak = ?,
+           best_streak = MAX(best_streak, ?), answers = ?, finished_at = ?
+         WHERE id = ? AND current = ? AND served_at = ?
+         RETURNING ${RUN_COLUMNS}`
+      )
+      .bind(next, result.points, result.correct ? 1 : 0, result.streak, result.streak, JSON.stringify(answers), finished, run.id, index, run.served_at)
+  );
+  const results = await db.batch<Record<string, unknown>>(statements);
+  const after = results[results.length - 1].results[0] as RunRow | undefined;
+  if (!after) throw new Error('QUIZ_STALE'); // answered twice at once
+  const stats = question.id ? (results[0].results[0] as { shown: number; correct: number } | undefined) : undefined;
+  const rate = stats && stats.shown >= 3 ? Math.round((stats.correct / stats.shown) * 100) : undefined;
   return { correct: result.correct, timedOut: result.timedOut, points: result.points, answerIndex: question.answerIndex, run: view(after, set.length), fact: question.fact, rate };
 }
 
 export type QuizLeader = { name: string; score: number; correct: number };
 
+/** Top 10, number of finishers and the player's rank, in one round trip. */
 export async function leaders(day: string, userId: string | null) {
   const db = await getDb();
-  const top = await db
-    .prepare(
-      `SELECT u.full_name AS name, r.score, r.correct FROM quiz_runs r JOIN users u ON u.id = r.user_id
-       WHERE r.day = ? AND r.finished_at IS NOT NULL ORDER BY r.score DESC, r.finished_at ASC LIMIT 10`
-    )
-    .bind(day)
-    .all<QuizLeader>();
-  const players = await db.prepare('SELECT COUNT(*) AS n FROM quiz_runs WHERE day = ? AND finished_at IS NOT NULL').bind(day).first<{ n: number }>();
-  let rank: number | null = null;
-  if (userId) {
-    const mine = await db.prepare('SELECT score, finished_at FROM quiz_runs WHERE day = ? AND user_id = ? AND finished_at IS NOT NULL').bind(day, userId).first<{ score: number; finished_at: number }>();
-    if (mine) {
-      const ahead = await db
-        .prepare('SELECT COUNT(*) AS n FROM quiz_runs WHERE day = ? AND finished_at IS NOT NULL AND (score > ? OR (score = ? AND finished_at < ?))')
-        .bind(day, mine.score, mine.score, mine.finished_at)
-        .first<{ n: number }>();
-      rank = (ahead?.n ?? 0) + 1;
-    }
-  }
-  return { leaders: top.results, players: players?.n ?? 0, rank };
+  const [top, players, mine] = await db.batch<Record<string, unknown>>([
+    db
+      .prepare(
+        `SELECT u.full_name AS name, r.score, r.correct FROM quiz_runs r JOIN users u ON u.id = r.user_id
+         WHERE r.day = ? AND r.finished_at IS NOT NULL ORDER BY r.score DESC, r.finished_at ASC LIMIT 10`
+      )
+      .bind(day),
+    db.prepare('SELECT COUNT(*) AS n FROM quiz_runs WHERE day = ? AND finished_at IS NOT NULL').bind(day),
+    db
+      .prepare(
+        `SELECT (SELECT COUNT(*) FROM quiz_runs o WHERE o.day = m.day AND o.finished_at IS NOT NULL
+                   AND (o.score > m.score OR (o.score = m.score AND o.finished_at < m.finished_at))) AS ahead
+         FROM quiz_runs m WHERE m.day = ? AND m.user_id = ? AND m.finished_at IS NOT NULL`
+      )
+      .bind(day, userId ?? ''),
+  ]);
+  const ahead = (mine.results[0] as { ahead: number } | undefined)?.ahead;
+  return {
+    leaders: top.results as QuizLeader[],
+    players: (players.results[0] as { n: number } | undefined)?.n ?? 0,
+    rank: userId && typeof ahead === 'number' ? ahead + 1 : null,
+  };
 }
+

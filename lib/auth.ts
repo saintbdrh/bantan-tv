@@ -103,9 +103,17 @@ export function parseSessionToken(token: string | undefined): SessionUser | null
   }
 }
 
-export async function getSession(): Promise<SessionUser | null> {
+/**
+ * Who the signed cookie says this is, without the database check. Only for
+ * starting queries early: confirm with getSession() before trusting it.
+ */
+export async function sessionClaim(): Promise<SessionUser | null> {
   const jar = await cookies();
-  const user = parseSessionToken(jar.get(SESSION_COOKIE)?.value);
+  return parseSessionToken(jar.get(SESSION_COOKIE)?.value);
+}
+
+export async function getSession(): Promise<SessionUser | null> {
+  const user = await sessionClaim();
   if (!user) return null;
   const db = await getDb();
   const record = await db.prepare('SELECT id,full_name,email,session_version FROM users WHERE id=? AND email=? AND email_verified_at IS NOT NULL AND session_version=?').bind(user.id,user.email,user.sessionVersion ?? 0).first<UserRow>();

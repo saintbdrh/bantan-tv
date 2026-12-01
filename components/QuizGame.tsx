@@ -68,6 +68,7 @@ export function QuizGame({ movies }: { movies: QuizMovie[] }) {
   const [served, setServed] = useState<Served | null>(null);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [busy, setBusy] = useState(false);
+  const [picked, setPicked] = useState<number | null>(null);
   const [error, setError] = useState('');
   const [leftMs, setLeftMs] = useState(QUESTION_MS);
   const [copied, setCopied] = useState(false);
@@ -98,6 +99,7 @@ export function QuizGame({ movies }: { movies: QuizMovie[] }) {
     setRun(next.run);
     setServed(next.question);
     setFeedback(null);
+    setPicked(null);
     answering.current = false;
     if (next.question) {
       deadline.current = performance.now() + next.question.timeLeftMs;
@@ -134,6 +136,7 @@ export function QuizGame({ movies }: { movies: QuizMovie[] }) {
   const choose = useCallback(async (choice: number | null) => {
     if (!engine.current || !served || feedback || answering.current) return;
     answering.current = true;
+    setPicked(choice);
     setBusy(true);
     try {
       const result = await engine.current.answer(served.index, choice);
@@ -142,6 +145,7 @@ export function QuizGame({ movies }: { movies: QuizMovie[] }) {
       if (result.run.finished && mode === 'daily') void loadDaily().catch(() => {});
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Хариултыг илгээж чадсангүй.');
+      setPicked(null);
       answering.current = false;
     } finally {
       setBusy(false);
@@ -250,7 +254,7 @@ export function QuizGame({ movies }: { movies: QuizMovie[] }) {
             {q.image && <div className={`quiz-image${feedback ? ' is-revealed' : ''}`}><img src={q.image} alt="Аль кино болохыг таагаарай" /></div>}
             <div className="quiz-choices">
               {q.choices.map((choice, i) => {
-                const state = feedback ? (i === feedback.answerIndex ? ' is-correct' : i === feedback.choice ? ' is-wrong' : ' is-dim') : '';
+                const state = feedback ? (i === feedback.answerIndex ? ' is-correct' : i === feedback.choice ? ' is-wrong' : ' is-dim') : picked === i ? ' is-picked' : '';
                 return (
                   <button key={i} type="button" className={`quiz-choice${state}`} disabled={!!feedback || busy} onClick={() => void choose(i)}>
                     <span className="quiz-letter">{LETTERS[i]}</span>
@@ -265,7 +269,7 @@ export function QuizGame({ movies }: { movies: QuizMovie[] }) {
                 <span>{feedback.correct ? `+${feedback.points} оноо` : `Зөв хариулт: ${q.choices[feedback.answerIndex]}`}</span>
                 {typeof feedback.rate === 'number' && <span className="quiz-rate">Тоглогчдын {feedback.rate}% зөв хариулсан</span>}
                 {feedback.fact && <p className="quiz-fact"><b>Мэдсэн үү?</b> {feedback.fact}</p>}
-                <button type="button" className="live-button" onClick={() => void next()} disabled={busy}>{run.finished ? 'Дүнгээ харах' : 'Дараагийн асуулт →'}</button>
+                <button type="button" className="live-button" onClick={() => void next()} disabled={busy}>{busy ? 'Ачаалж байна…' : run.finished ? 'Дүнгээ харах' : 'Дараагийн асуулт →'}</button>
               </div>
             )}
           </div>

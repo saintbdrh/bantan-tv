@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SiteShell } from '@/components/SiteShell';
 import { HomeBack } from '@/components/HomeBack';
+import { WatchVideo } from '@/components/WatchVideo';
 import { getMovieById } from '@/lib/movies';
 import { isEmbedUrl } from '@/lib/epg';
 
@@ -41,10 +42,8 @@ export default async function WatchPage({ params }: { params: Promise<{ id: stri
               allowFullScreen
             />
           ) : direct ? (
-            <video
+            <WatchVideo
               src={direct}
-              controls
-              playsInline
               poster={movie.backdrop || movie.poster}
               style={{ width: '100%', height: '100%', objectFit: 'contain' }}
             />

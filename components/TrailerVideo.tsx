@@ -162,6 +162,9 @@ export function TrailerVideo({
       poster={poster}
       muted={muted}
       controls={controls}
+      // Deterrent only: hides "Download" and right-click "Save video as". The file stays reachable.
+      controlsList="nodownload"
+      onContextMenu={(e) => e.preventDefault()}
       playsInline
       preload={preload}
       onEnded={(e) => {

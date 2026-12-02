@@ -1,4 +1,5 @@
 import './globals.css';
+import { HolidaySnow } from '@/components/HolidaySnow';
 import type { Metadata } from 'next';
 import { PageViewTracker } from '@/components/PageViewTracker';
 
@@ -17,6 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         {children}
+        <HolidaySnow />
         <PageViewTracker />
       </body>
     </html>

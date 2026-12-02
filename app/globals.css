@@ -3023,3 +3023,20 @@ button {
   .admin-slide__frame, .admin-slide__img { width: 72px; }
   .admin-slide__actions { grid-column: 2 / -1; justify-content: flex-end; }
 }
+
+/* Seasonal details only: existing layout, brand palette and content stay intact. */
+.holiday-brand {position:relative;}
+.holiday-hat {position:absolute;width:34px;height:28px;left:-7px;top:-17px;transform:rotate(-14deg);pointer-events:none;filter:drop-shadow(0 2px 2px #0005);}
+.nav-shell::after {content:'';position:absolute;left:0;right:0;bottom:-3px;height:6px;pointer-events:none;background:radial-gradient(ellipse at center,#dfc28a 0 1.5px,#d3ab6533 2px,transparent 4px) 22px 0/78px 6px repeat-x;opacity:.68;}
+.holiday-footer-brand {display:inline-flex;gap:13px;align-items:center;}
+.holiday-pine {flex-shrink:0;filter:drop-shadow(0 2px 8px #d4b87612);}
+.holiday-snow {position:fixed;inset:76px 0 0;overflow:hidden;pointer-events:none;z-index:80;contain:strict;}
+.holiday-snow i {position:absolute;top:-12px;background:#fff9ea;border-radius:50%;animation:holiday-drift linear infinite;}
+@keyframes holiday-drift {from{transform:translate3d(-10px,-12px,0);}to{transform:translate3d(22px,100vh,0);}}
+.holiday-snow-paused i {animation-play-state:paused;}
+.holiday-snow-toggle {position:fixed;right:15px;bottom:14px;z-index:90;display:flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid #c5b08235;border-radius:30px;background:#101411eb;color:#c3bba7;font-size:10px;line-height:1.5;min-height:36px;box-shadow:0 2px 12px #0004;}
+.holiday-snow-toggle>span:first-child {font-size:14px;color:#f0e3ca;}
+.holiday-snow-toggle:hover {border-color:#d7c39080;color:#fff0d3;}
+@media(max-width:600px){.holiday-hat{width:28px;height:24px;left:-4px;top:-13px;}.nav-shell::after{background-size:58px 6px;}.holiday-snow i:nth-child(even){display:none;}.holiday-snow-toggle{right:10px;bottom:10px;padding:7px 10px;}.holiday-pine{width:25px;height:36px;}}
+@media(prefers-reduced-motion:reduce){.holiday-snow,.holiday-snow-toggle{display:none;}}
+@media print{.holiday-snow,.holiday-snow-toggle,.holiday-hat{display:none;}}

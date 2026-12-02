@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { HolidayPine } from '@/components/HolidayDetails';
 
 function IconFacebook() {
   return (
@@ -46,8 +47,8 @@ export function Footer() {
   return (
     <footer className="site-footer">
       <div className="container footer-inner">
-        <Link href="/" aria-label="Bantan TV">
-          <img src="/logo.svg" alt="bantan tv" className="logo-img logo-img-sm" />
+        <Link href="/" aria-label="Bantan TV" className="holiday-footer-brand">
+          <img src="/logo.svg" alt="bantan tv" className="logo-img logo-img-sm" /><HolidayPine />
         </Link>
         <nav aria-label="Хөлийн цэс" className="footer-nav">
           <Link href="/">Нүүр</Link>

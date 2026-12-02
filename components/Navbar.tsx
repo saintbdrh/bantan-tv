@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { SantaHat } from '@/components/HolidayDetails';
 import { AccountButton } from '@/components/AccountButton';
 
 const navItems = [
@@ -96,8 +97,8 @@ export function Navbar() {
       }}
     >
       <div className="container nav-inner">
-        <Link href="/" className="brand-logo" aria-label="Bantan TV">
-          <img src="/logo.svg" alt="bantan tv" className="logo-img" />
+        <Link href="/" className="brand-logo holiday-brand" aria-label="Bantan TV">
+          <img src="/logo.svg" alt="bantan tv" className="logo-img" /><SantaHat />
         </Link>
 
         <nav className="nav-links hidden-mobile" aria-label="Үндсэн цэс">

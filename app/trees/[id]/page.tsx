@@ -1,4 +1,3 @@
-import { SiteShell } from '@/components/SiteShell';
 import { ChristmasTrees } from '@/components/ChristmasTrees';
 import type { Metadata } from 'next';
 import { getSharedTree, TREE_SHARE_ORIGIN } from '@/lib/tree-sharing';
@@ -14,5 +13,5 @@ export async function generateMetadata({params}:{params:Promise<{id:string}>}):P
 }
 export default async function TreePage({params}:{params:Promise<{id:string}>}) {
   const {id}=await params;
-  return <SiteShell><div className="container community-page"><ChristmasTrees id={id}/></div></SiteShell>;
+  return <main className="tree-detail-page"><ChristmasTrees id={id}/></main>;
 }

@@ -1,18 +1,22 @@
 'use client';
 
+import { TreeActionIcon } from '@/components/TreeActionIcon';
+
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { ShareTree } from '@/components/TreeShareCard';
-import type { OrnamentKind } from '@/lib/trees';
+import type { OrnamentKind, TreeAppearance } from '@/lib/trees';
 
 type Format='story'|'threads';
 const CANONICAL_ORIGIN='https://www.bantan.tv';
 
-export function TreeShareControls({id,title,ornaments}:{id:string;title:string;ornaments:{slot:number;kind:OrnamentKind}[]}) {
+export function TreeShareControls({id,title,ornaments,appearance}:{id:string;title:string;ornaments:{slot:number;kind:OrnamentKind}[];appearance?:TreeAppearance}) {
   const dialog=useRef<HTMLDialogElement>(null);
   const artwork=useRef<HTMLDivElement>(null);
   const pending=useRef<AbortController|null>(null);
   const objectUrl=useRef<string|null>(null);
   const [format,setFormat]=useState<Format>('story');
+  const [artworkReady,setArtworkReady]=useState(false);
   const [file,setFile]=useState<File|null>(null);
   const [preview,setPreview]=useState('');
   const [loading,setLoading]=useState(false);
@@ -39,7 +43,10 @@ export function TreeShareControls({id,title,ornaments}:{id:string;title:string;o
     }catch(error){if(!controller.signal.aborted)setError(error instanceof Error?error.message:'Зураг үүсгэж чадсангүй.');}
     finally{if(!controller.signal.aborted)setLoading(false);}
   }
-  function open(){dialog.current?.showModal();void prepare('story');}
+  function open(){
+    if(!artworkReady)flushSync(()=>setArtworkReady(true));
+    dialog.current?.showModal();void prepare('story');
+  }
   function close(){pending.current?.abort();dialog.current?.close();}
 
   async function shareImage() {
@@ -76,7 +83,7 @@ export function TreeShareControls({id,title,ornaments}:{id:string;title:string;o
     catch{setError('Холбоосыг доорх талбараас сонгож хуулна уу.');}
   }
 
-  return <><div hidden ref={artwork} aria-hidden="true"><ShareTree tree={{id,title,name:'',ornaments}} width={400} height={520}/></div><button className="live-button" type="button" onClick={open}>Хуваалцах ↗</button>
+  return <><div hidden ref={artwork} aria-hidden="true">{artworkReady&&<ShareTree tree={{id,title,name:'',ornaments,appearance}} width={400} height={520}/>}</div><button className="live-button" type="button" onClick={open}><TreeActionIcon name="share"/>Хуваалцах</button>
     <dialog ref={dialog} className="tree-share-dialog" aria-labelledby="tree-share-title" onClick={event=>{if(event.target===dialog.current)close();}} onCancel={()=>pending.current?.abort()}>
       <div className="tree-share-header"><div><p className="eyebrow">SHARE A LITTLE MAGIC</p><h2 id="tree-share-title">Гацуураа хуваалцаарай</h2></div><button type="button" className="icon-button" aria-label="Хуваалцах цонх хаах" onClick={close}>×</button></div>
       <div className="tree-share-layout"><div className={`tree-share-preview ${format}`} aria-busy={loading}>

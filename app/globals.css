@@ -3040,3 +3040,608 @@ button {
 @media(max-width:600px){.holiday-hat{width:28px;height:24px;right:-6px;top:-13px;}.nav-shell::after{background-size:58px 6px;}.holiday-snow i:nth-child(even){display:none;}.holiday-snow-toggle{right:10px;bottom:10px;padding:7px 10px;}.holiday-pine{width:25px;height:36px;}}
 @media(prefers-reduced-motion:reduce){.holiday-snow,.holiday-snow-toggle{display:none;}}
 @media print{.holiday-snow,.holiday-snow-toggle,.holiday-hat{display:none;}}
+
+/* Quiet lighting and natural foliage for the Christmas scene. */
+.christmas-scene {
+  background: radial-gradient(ellipse at 50% 76%, #263e32 0%, transparent 64%),
+    linear-gradient(180deg, #142024 0%, #101a1b 56%, #0c1512 100%);
+  border-color: #a6bca528;
+}
+.tree-snow span { box-shadow: none; background: #d6e1d9; }
+.ornament-slot { border-color: #b2c5aa55; background: #142b20b8; color: #d7dfc8; }
+.ornament-slot:hover, .ornament-slot.selected {
+  border-color: #cfad71; background: #33412e; box-shadow: 0 0 0 3px #cfad7126;
+}
+.ornament-slot.occupied {
+  animation: none; filter: drop-shadow(0 2px 3px #0008);
+}
+.ornament-slot.tree-star {
+  animation: none; text-shadow: 0 1px 5px #0009; color: #e1bd76;
+}
+.mini-tree .tree-art { filter: none; }
+
+/* Winter village scene */
+.christmas-scene {
+  isolation:isolate;
+  background: #18323e url('/images/winter-village.svg') center / 100% 100% no-repeat;
+  border:1px solid #99b9c94d;
+  border-radius:20px;
+  padding:24px 16px 14px;
+}
+.christmas-scene::before {
+  background:linear-gradient(180deg,#07182016 0%,transparent 45%,#10233336 100%);
+  z-index:-1;
+}
+.official-tree-scene {padding:20px 8px 14px;}
+.official-tree-scroll:not(.expanded) .tree-canvas {
+  width:100%;
+  max-width:440px;
+  margin:0 auto;
+}
+.tree-scene-caption {
+  display:table;
+  position:relative;
+  margin:10px auto 0;
+  padding:7px 12px;
+  border-radius:20px;
+  background:#142a35d9;
+  color:#e1e9e8;
+  line-height:1.5;
+}
+.official-tree-section {
+  background:#101e23;
+  border-color:#8eacb035;
+}
+.tree-creator {display:flex;flex-direction:column;align-items:flex-start;gap:12px;}
+.tree-creator > p {margin:0;color:#c3d0c6;font-size:14px;line-height:1.6;}
+.tree-creator-free {
+  border:1px solid #a6c2a450;
+  border-radius:20px;
+  color:#c5dfc1;
+  padding:4px 10px;
+  font-size:11px;
+}
+.tree-creator form {width:100%;}
+.tree-creator-steps {display:flex;gap:5px;width:100%;}
+.tree-creator-steps span {height:3px;flex:1;border-radius:3px;background:#ffffff25;}
+.tree-creator-steps .active {background:#d9b879;}
+.tree-creator-review {display:flex;align-items:center;gap:14px;overflow-wrap:anywhere;}
+.tree-creator-review > div {width:48px;flex-shrink:0;}
+.tree-creator-review svg {display:block;width:100%;height:auto;}
+.tree-creator-back {background:none;border:0;color:#c3d0c6;padding:5px 0;font:inherit;font-size:13px;}
+@media(max-width:600px) {
+  .christmas-scene {padding:18px 8px 12px;}
+  .official-tree-scene {padding:14px 4px 12px;}
+}
+
+/* The standalone tree opens as a scene, with the editor underneath. */
+.tree-detail-page {padding-top:18px;}
+.tree-detail-page .tree-detail-heading {margin:4px 0 10px;}
+.tree-detail-page .tree-detail-heading h2 {margin:8px 0;}
+.tree-detail-page .official-tree-intro > p {margin:8px 0;}
+.tree-detail-page .official-tree-actions {margin:10px 0;}
+.tree-detail-page .official-tree-intro > .community-muted {margin:8px 0 14px;}
+.tree-detail-page .official-tree-layout {grid-template-columns:1fr;gap:18px;}
+.tree-detail-page .official-tree-scene {padding:14px 12px 10px;}
+.tree-detail-page .official-tree-scroll:not(.expanded) .tree-canvas {
+  max-width:min(440px, 48vw);
+}
+.tree-detail-page .official-tree-layout .ornament-editor {
+  position:static;
+  max-width:720px;
+  width:100%;
+  margin:0 auto;
+}
+@media(max-width:600px) {
+  .tree-detail-page .official-tree-scroll:not(.expanded) .tree-canvas {max-width:100%;}
+}
+
+.christmas-scene.scene-painting {
+  /* Heinrich Gogarten, Abendrot über einer Winterlandschaft. Public domain, via Wikimedia Commons. */
+  background: #243543 linear-gradient(180deg,#162b3e52,#20374d40 55%,#10233142),
+    url('/images/winter-landscape.webp') center 55% / cover no-repeat;
+}
+
+/* Put the shared tree in the first view on its own page. */
+.tree-detail-page .tree-experience:has(.official-tree-layout) {
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.tree-detail-page .tree-experience:has(.official-tree-layout) .official-tree-layout {display:contents;}
+.tree-detail-page .tree-experience:has(.official-tree-layout) .tree-detail-heading {order:0;}
+.tree-detail-page .tree-experience:has(.official-tree-layout) .official-tree-scene {order:1;}
+.tree-detail-page .tree-experience:has(.official-tree-layout) .official-tree-intro {order:2;}
+.tree-detail-page .tree-experience:has(.official-tree-layout) .ornament-editor {order:3;}
+
+.tree-detail-page {
+  width:100%;
+  max-width:none;
+  padding-left:0;
+  padding-right:0;
+}
+.tree-detail-page .tree-experience:has(.official-tree-layout) .tree-detail-heading,
+.tree-detail-page .tree-experience:has(.official-tree-layout) .official-tree-intro {
+  width:min(1400px, calc(100% - 48px));
+  margin-left:auto;
+  margin-right:auto;
+}
+.tree-detail-page .official-tree-scene {
+  border-radius:0;
+  border-left:0;
+  border-right:0;
+  min-height:min(70vh, 720px);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.tree-detail-page .official-tree-scroll:not(.expanded) .tree-canvas {
+  max-width:min(440px, 48vw, 52vh);
+}
+@media(max-width:600px) {
+  .tree-detail-page .official-tree-scene {min-height:0;}
+  .tree-detail-page .official-tree-scroll:not(.expanded) .tree-canvas {max-width:100%;}
+  .tree-detail-page .tree-experience:has(.official-tree-layout) .tree-detail-heading,
+  .tree-detail-page .tree-experience:has(.official-tree-layout) .official-tree-intro {
+    width:calc(100% - 28px);
+  }
+}
+
+.tree-heading-actions {display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.tree-editor-dialog {
+  width:min(460px, calc(100vw - 24px));
+  max-height:calc(100dvh - 24px);
+  padding:0;
+  color:var(--text);
+  background:#121b17;
+  border:1px solid #acc4aa45;
+  border-radius:18px;
+  overflow:auto;
+}
+.tree-editor-dialog::backdrop {background:#050c0bc9;backdrop-filter:blur(4px);}
+.tree-editor-dialog .ornament-editor {border:0;border-radius:18px;padding:26px;}
+.tree-editor-dialog .ornament-editor h3 {padding-right:24px;}
+.tree-dialog-close {
+  position:absolute;top:12px;right:12px;
+  width:36px;height:36px;border:1px solid #ffffff30;border-radius:50%;
+  background:#17231c;color:#e5e9df;font-size:24px;line-height:1;cursor:pointer;
+}
+.tree-dialog-close:focus-visible, .tree-heading-actions button:focus-visible {
+  outline:2px solid #e7c587;outline-offset:3px;
+}
+.tree-editor-dialog .ornament-picker {grid-template-columns:repeat(3,minmax(0,1fr));}
+.tree-editor-dialog .ornament-picker button {min-height:48px;}
+.tree-detail-page .tree-experience:has(.official-tree-layout) .ornament-editor {margin:0;}
+@media(max-width:600px) {
+  .tree-heading-actions {width:100%;}
+  .tree-heading-actions > button {flex:1;}
+  .tree-editor-dialog .ornament-editor {padding:20px;}
+}
+
+.tree-place-target {
+  position:absolute;inset:12% 5% 10%;
+  z-index:1;border:0;background:transparent;cursor:crosshair;border-radius:12px;
+}
+.tree-place-target:focus-visible {outline:2px solid #f1cf86;outline-offset:2px;}
+.tree-canvas .ornament-slot {z-index:2;}
+.tree-editor-dialog .ornament-picker button {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;padding:8px 3px;
+}
+.tree-editor-dialog .ornament-picker small {font-size:11px;color:#d9e0d6;}
+.tree-editor-dialog form > .live-button {display:flex;justify-content:center;margin-top:12px;}
+
+.tree-status-toast {
+  position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+  z-index:95;width:max-content;max-width:calc(100vw - 24px);
+  background:#203b2b;color:#e2f0df;border:1px solid #8daf8970;
+  border-radius:12px;padding:12px 18px;box-shadow:0 8px 24px #0006;
+}
+
+/* Visual tree settings */
+.tree-canvas .ornament-slot.tree-star:not(.occupied) {
+  color:transparent;text-shadow:none;background:transparent;
+}
+.tree-canvas .ornament-slot.tree-star:not(.occupied):hover,
+.tree-canvas .ornament-slot.tree-star.selected {
+  border:1px solid #e0c187;background:#d5b87320;
+}
+.tree-light-twinkle {animation:tree-twinkle 3.5s ease-in-out infinite;}
+.appearance-editor {padding:22px;display:flex;flex-direction:column;gap:14px;}
+.appearance-preview {
+  height:145px;display:flex;justify-content:center;align-items:center;
+  background:radial-gradient(ellipse at center,#294235,#14231c);
+  border-radius:12px;
+}
+.appearance-preview .tree-art {width:110px;height:140px;}
+.appearance-tabs {display:flex;gap:5px;padding:4px;border-radius:10px;background:#080f0b;}
+.appearance-tabs button {
+  flex:1;border:0;border-radius:7px;background:transparent;color:#b6c7ba;padding:10px 4px;
+}
+.appearance-tabs button[aria-pressed=true] {background:#304536;color:#f1e6ca;}
+.appearance-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.appearance-options button {
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px 5px;min-height:48px;border:1px solid #ffffff25;
+  border-radius:9px;color:#e0e7db;background:#ffffff08;font-size:13px;
+}
+.appearance-options button[aria-pressed=true] {border-color:#e0bd79;background:#d6b6751c;}
+.appearance-swatches {display:flex;gap:3px;align-items:center;}
+.appearance-swatches i {width:12px;height:12px;border-radius:50%;border:1px solid #ffffff30;}
+.appearance-options svg {width:28px;height:28px;}
+.appearance-toggle {display:flex;align-items:center;gap:8px;font-size:13px;}
+.appearance-note {margin:0;color:#b3c2b5;font-size:12px;}
+.appearance-save {width:100%;}
+@media(prefers-reduced-motion:reduce) {.tree-light-twinkle {animation:none;}}
+
+/* The tree experience fills the screen on its own page. */
+.christmas-scene.scene-painting {
+  isolation:isolate;
+  background:#25425b;
+  overflow:hidden;
+}
+.christmas-scene.scene-painting::before {
+  content:'';
+  position:absolute;
+  inset:-5px;
+  z-index:-2;
+  pointer-events:none;
+  background:url('/images/winter-village-scene.webp') center / cover no-repeat;
+  filter:blur(4px);
+}
+.christmas-scene.scene-painting::after {
+  content:'';
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:radial-gradient(ellipse at 50% 64%,transparent 25%,#10294335 75%,#101d365c 100%),
+    linear-gradient(180deg,#112d4760,transparent 28%,transparent 65%,#122c4960);
+}
+.tree-canvas {
+  position:relative;
+}
+.tree-canvas .tree-art {
+  position:relative;
+  z-index:1;
+  display:block;
+  pointer-events:none;
+  filter:drop-shadow(0 8px 9px #102b3650);
+}
+.tree-canvas::before {
+  content:'';
+  position:absolute;
+  left:2%;
+  right:2%;
+  bottom:1%;
+  height:8%;
+  border-radius:50%;
+  background:radial-gradient(ellipse at 50% 34%,#263c5180 0%,#a2b9d0a0 27%,#b4c8dda0 45%,transparent 72%);
+  filter:blur(3px);
+  pointer-events:none;
+}
+.tree-place-target {
+  z-index:2;
+  cursor:pointer;
+}
+.tree-canvas .ornament-slot {z-index:3;}
+.tree-scene-dock {
+  position:relative;
+  z-index:4;
+  display:flex;
+  justify-content:center;
+  padding:8px 12px;
+}
+.tree-scene-dock .tree-heading-actions {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.tree-scene-dock .tree-heading-actions > button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:44px;
+  padding:10px 17px;
+  border:1px solid #e3eff45c;
+  border-radius:24px;
+  background:#17344fdf;
+  color:#f4f7f9;
+  box-shadow:0 3px 12px #10233835;
+  font-size:14px;
+  font-weight:650;
+  letter-spacing:0;
+  text-transform:none;
+  transition:background 140ms ease,transform 120ms ease;
+}
+.tree-scene-dock .tree-heading-actions > .live-button:first-child {
+  background:#e9c377;
+  border-color:#f4d798;
+  color:#302414;
+}
+.tree-scene-dock .tree-heading-actions > button:active {transform:scale(.96);}
+.tree-scene-dock button svg {width:19px;height:19px;flex:none;}
+.tree-scene-dock button:focus-visible,.tree-scene-back:focus-visible {
+  outline:2px solid #ffe1a1;
+  outline-offset:3px;
+}
+@media(hover:hover) and (pointer:fine) {
+  .tree-scene-dock .tree-heading-actions > button:hover {background:#294e6c;}
+  .tree-scene-dock .tree-heading-actions > .live-button:first-child:hover {background:#f5d493;}
+}
+.tree-detail-page {
+  position:relative;
+  width:100%;
+  max-width:none;
+  padding:0;
+}
+.tree-detail-page .tree-experience {
+  position:relative;
+  display:block;
+}
+.tree-detail-page .tree-detail-layout {display:contents;}
+.tree-detail-page .christmas-scene,
+.tree-detail-page .official-tree-scene {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  min-height:100svh;
+  padding:94px 12px 20px;
+  border:0;
+  border-radius:0;
+}
+.tree-detail-page .tree-detail-heading {
+  position:absolute;
+  z-index:5;
+  top:16px;
+  left:0;
+  width:100%;
+  margin:0;
+  color:#fff;
+  text-align:center;
+  pointer-events:none;
+  text-shadow:0 2px 9px #122438a0;
+}
+.tree-detail-page .tree-detail-heading > div {width:100%;}
+.tree-detail-page .tree-title-row {justify-content:center;}
+.tree-detail-page .tree-detail-heading h2 {
+  margin:0 45px;
+  font-size:clamp(18px,2.5vw,27px);
+  line-height:1.3;
+  font-weight:700;
+  color:#fff;
+}
+.tree-detail-page .tree-detail-heading p {
+  margin:3px 0 0;
+  color:#e0eaf1;
+  font-size:13px;
+}
+.tree-scene-back {
+  position:absolute;
+  left:16px;
+  top:0;
+  display:grid;
+  place-items:center;
+  width:42px;
+  height:42px;
+  border:1px solid #d9e8ef66;
+  border-radius:50%;
+  background:#17344fcb;
+  color:#fff;
+  font-size:22px;
+  pointer-events:auto;
+  text-decoration:none;
+}
+.tree-detail-page .official-tree-scroll,
+.tree-detail-page .personal-tree-scroll {
+  width:100%;
+  overflow:visible;
+}
+.tree-detail-page .official-tree-scroll .tree-canvas,
+.tree-detail-page .personal-tree-scroll .tree-canvas {
+  width:min(80vw, 550px, calc((100svh - 172px) * .7692));
+  max-width:none;
+  margin:0 auto;
+}
+.tree-detail-page .official-tree-scroll:not(.expanded) .tree-canvas {
+  max-width:none;
+}
+.tree-detail-page .tree-scene-dock {padding:4px 0 0;}
+.tree-detail-page .tree-rename,
+.tree-detail-page .tree-rename-button {pointer-events:auto;}
+@media(max-width:600px) {
+  .tree-detail-page .christmas-scene,
+  .tree-detail-page .official-tree-scene {padding:84px 8px 18px;}
+  .tree-detail-page .official-tree-scroll .tree-canvas,
+  .tree-detail-page .personal-tree-scroll .tree-canvas {
+    width:min(96vw, 550px, calc((100svh - 160px) * .7692));
+  }
+  .tree-scene-dock .tree-heading-actions > button {padding:9px 12px;font-size:13px;}
+  .tree-scene-back {left:10px;width:36px;height:36px;}
+}
+@media(max-aspect-ratio: 5/4) {
+  .christmas-scene.scene-painting::before {background-position:66% center;}
+}
+.tree-decoration-editor {
+  padding:24px;
+  background:linear-gradient(150deg,#1d3038,#12232c);
+  color:#f2f6f7;
+}
+.tree-decoration-editor h3 {
+  margin:0 36px 18px 0;
+  font-size:22px;
+  line-height:1.25;
+}
+.tree-decoration-editor form {display:flex;flex-direction:column;gap:14px;}
+.tree-decoration-picker {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+}
+.tree-decoration-picker button {
+  display:grid;
+  place-items:center;
+  min-height:65px;
+  border:1px solid #a6c6d13d;
+  border-radius:12px;
+  background:#29414d;
+  transition:background 120ms ease,transform 120ms ease;
+}
+.tree-decoration-picker button[aria-pressed=true] {
+  border-color:#eac47e;
+  background:#60543d;
+  box-shadow:inset 0 0 0 1px #eac47e;
+}
+.tree-decoration-picker button:active {transform:scale(.95);}
+.tree-decoration-art {display:block;width:38px;height:42px;}
+.tree-canvas .ornament-slot.occupied {
+  width:38px;height:42px;
+  border:0;
+  background:transparent;
+}
+.tree-canvas .ornament-slot .tree-decoration-art {width:100%;height:100%;}
+.tree-wish-details {color:#d8e5ec;font-size:14px;}
+.tree-wish-details summary {cursor:pointer;min-height:36px;display:list-item;padding:8px 0;}
+.tree-wish-details textarea {
+  width:100%;
+  margin:6px 0;
+  padding:10px;
+  background:#10212b;
+  color:#f3f7fa;
+  border:1px solid #7899ac66;
+  border-radius:9px;
+  resize:vertical;
+}
+.tree-wish-details small {color:#a9c1cf;}
+.tree-decoration-editor form > .live-button {
+  background:#e9c377;
+  color:#302414;
+  border:0;
+  border-radius:24px;
+  text-transform:none;
+  letter-spacing:0;
+}
+.ornament-large .tree-decoration-art {width:64px;height:70px;margin:auto;}
+.tree-editor-dialog--decoration {
+  position:fixed;
+  inset:auto 0 20px;
+  margin:0 auto;
+  width:min(400px,calc(100vw - 24px));
+  border-color:#89aaba66;
+}
+.tree-editor-dialog--decoration::backdrop {
+  background:#10263b24;
+  backdrop-filter:none;
+}
+.tree-canvas .ornament-slot.selected:not(.occupied) {
+  border:0;
+  background:transparent;
+  box-shadow:none;
+  pointer-events:none;
+}
+@media(max-width:600px) {
+  .tree-editor-dialog--decoration {inset:auto 0 8px;}
+}
+.tree-editor-dialog:has(.preset-editor) {
+  width:min(600px,calc(100vw - 24px));
+  background:#152833;
+  border-color:#8eabba66;
+}
+.preset-editor {padding:22px;gap:14px;background:linear-gradient(145deg,#203744,#13232d);}
+.preset-editor h3 {margin:0 34px 0 0;font-size:22px;color:#f3f7fa;}
+.tree-preset-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+}
+.tree-preset-grid > button {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  overflow:hidden;
+  border:1px solid #8cabb64d;
+  border-radius:13px;
+  background:#203640;
+  color:#edf4f7;
+  padding:0;
+  transition:transform 130ms ease,border-color 130ms ease,box-shadow 130ms ease;
+}
+.tree-preset-grid > button[aria-pressed=true] {
+  border-color:#f4ce82;
+  box-shadow:0 0 0 2px #e7bd705e;
+}
+.tree-preset-grid > button:active {transform:scale(.97);}
+.tree-preset-image {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:130px;
+  overflow:hidden;
+  background:radial-gradient(ellipse at 50% 75%,#6b7050,#253c37 65%,#172b2e);
+}
+.tree-preset-aurora {background:radial-gradient(ellipse at 55% 80%,#568a90,#303b70 52%,#171e42);}
+.tree-preset-royal {background:radial-gradient(ellipse at 50% 76%,#8c6338,#432a30 58%,#281d2c);}
+.tree-preset-candy {background:radial-gradient(ellipse at 48% 75%,#b56b85,#663b70 60%,#312343);}
+.tree-preset-frost {background:radial-gradient(ellipse at 50% 76%,#86a9c0,#3e6487 60%,#243650);}
+.tree-preset-image .tree-art {height:120px;width:auto;filter:drop-shadow(0 4px 7px #08131e80);}
+.tree-preset-name {padding:9px 4px;font-size:13px;font-weight:650;line-height:1.25;}
+.tree-preset-check {
+  position:absolute;top:7px;right:7px;width:22px;height:22px;
+  display:grid;place-items:center;border-radius:50%;background:#efca80;color:#392b17;font-size:14px;
+}
+.tree-theme-decor .tree-decoration-art {width:48px;height:52px;}
+.tree-preset-live {
+  display:flex;justify-content:center;align-items:center;
+  height:180px;overflow:hidden;border-radius:14px;
+}
+.tree-preset-live .tree-art {height:172px;width:auto;filter:drop-shadow(0 5px 10px #08131e90);}
+.tree-preset-live.tree-preset-classic {background:radial-gradient(ellipse at 50% 75%,#6b7050,#253c37 65%,#172b2e);}
+.preset-editor .appearance-save {
+  background:#e9c377;color:#302414;border:0;border-radius:24px;
+  text-transform:none;letter-spacing:0;
+}
+.tree-advanced {color:#cadce5;font-size:14px;}
+.tree-advanced summary {padding:8px 0;cursor:pointer;}
+.tree-advanced .appearance-tabs {margin:6px 0 10px;}
+.tree-decoration-picker {grid-template-columns:repeat(4,minmax(0,1fr));max-height:290px;overflow-y:auto;}
+.tree-decoration-picker button {min-height:65px;align-content:center;gap:2px;}
+.tree-decoration-picker button span {font-size:10px;line-height:1.2;color:#d4e3ea;}
+.tree-decoration-picker button .tree-decoration-art {width:30px;height:33px;}
+.tree-decoration-choices {display:flex;flex-direction:column;gap:5px;}
+.tree-decoration-choices .tree-decoration-picker {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  max-height:none;
+}
+.tree-decoration-choices .tree-decoration-picker button {
+  min-height:76px;
+  background:radial-gradient(ellipse at 50% 30%,#39596b,#263b48 75%);
+}
+.tree-decoration-choices .tree-decoration-picker button[aria-pressed=true] {
+  background:radial-gradient(ellipse at 50% 30%,#6f6350,#403e38 75%);
+}
+.tree-decoration-choices .tree-decoration-picker button .tree-decoration-art {width:39px;height:42px;}
+.tree-decoration-choices .tree-decoration-picker button span {font-size:11px;}
+.tree-more-decor {
+  align-self:flex-start;
+  padding:5px 0;
+  border:0;
+  background:transparent;
+  color:#c2d6e1;
+  font-size:13px;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+.tree-editor-dialog--decoration {width:min(430px,calc(100vw - 24px));}
+@media(max-width:600px) {
+  .preset-editor {padding:16px;}
+  .tree-preset-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .tree-preset-image {height:105px;}
+  .tree-preset-image .tree-art {height:98px;}
+  .tree-preset-live {height:130px;}
+  .tree-preset-live .tree-art {height:124px;}
+}

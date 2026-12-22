@@ -2,7 +2,7 @@ import { randomUUID } from 'crypto';
 import { getSession } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { ApiError, apiError, limitRequests, privateJson, readBody, textField } from '@/lib/api';
-import { ORNAMENTS, COMMUNITY_TREE_ID, COMMUNITY_TREE_TITLE, COMMUNITY_TREE_SLOTS } from '@/lib/trees';
+import { ORNAMENTS, COMMUNITY_TREE_ID, COMMUNITY_TREE_TITLE, COMMUNITY_TREE_SLOTS, parseTreeAppearance } from '@/lib/trees';
 
 export async function GET(request: Request) {
   try {
@@ -16,12 +16,12 @@ export async function GET(request: Request) {
       return privateJson({tree:{id,title:COMMUNITY_TREE_TITLE,name:'Bantan TV',user_id:null},ornaments:ornaments.results,userId:user?.id ?? null});
     }
     if (id) {
-      const tree = await db.prepare('SELECT t.id,t.user_id,t.title,u.full_name AS name FROM trees t JOIN users u ON u.id=t.user_id WHERE t.id=?').bind(id).first();
+      const tree = await db.prepare('SELECT t.id,t.user_id,t.title,t.appearance,u.full_name AS name FROM trees t JOIN users u ON u.id=t.user_id WHERE t.id=?').bind(id).first();
       if (!tree) throw new ApiError('Гацуур олдсонгүй.', 404);
       const ornaments = await db.prepare('SELECT o.id,o.author_id,o.slot,o.kind,o.message,u.full_name AS name FROM tree_ornaments o JOIN users u ON u.id=o.author_id WHERE o.tree_id=? ORDER BY o.slot').bind(id).all();
-      return privateJson({ tree, ornaments: ornaments.results, userId: user?.id ?? null });
+      return privateJson({ tree:{...tree,appearance:parseTreeAppearance(tree.appearance)}, ornaments: ornaments.results, userId: user?.id ?? null });
     }
-    const trees = await db.prepare(`SELECT t.id,t.user_id,t.title,u.full_name AS name,COUNT(o.id) AS count FROM trees t JOIN users u ON u.id=t.user_id LEFT JOIN tree_ornaments o ON o.tree_id=t.id GROUP BY t.id ORDER BY t.created_at DESC LIMIT 30`).all();
+    const trees = await db.prepare(`SELECT t.id,t.user_id,t.title,t.appearance,u.full_name AS name,COUNT(o.id) AS count FROM trees t JOIN users u ON u.id=t.user_id LEFT JOIN tree_ornaments o ON o.tree_id=t.id GROUP BY t.id ORDER BY t.created_at DESC LIMIT 30`).all();
     const mine = user ? await db.prepare('SELECT id FROM trees WHERE user_id=?').bind(user.id).first() : null;
     return privateJson({ trees: trees.results, mine, userId: user?.id ?? null });
   } catch (error) { return apiError(error); }
@@ -43,6 +43,14 @@ export async function POST(request: Request) {
       return privateJson(mine);
     }
     const treeId = textField(body, 'treeId', 64);
+    if (body.action === 'appearance') {
+      if (treeId === COMMUNITY_TREE_ID) throw new ApiError('Энэ гацуурын загварыг нийтэд өөрчлөх боломжгүй.', 403);
+      const appearance=parseTreeAppearance(body.appearance);
+      const result=await db.prepare('UPDATE trees SET appearance=? WHERE id=? AND user_id=?')
+        .bind(JSON.stringify(appearance),treeId,user.id).run();
+      if(!result.meta.changes) throw new ApiError('Зөвхөн өөрийн гацуурыг өөрчилж болно.',403);
+      return privateJson({ok:true,appearance});
+    }
     if (body.action === 'rename') {
       // Only the owner can rename their own tree; the Bantan TV tree's name is fixed.
       const title = textField(body, 'title', 60);

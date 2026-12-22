@@ -14,7 +14,7 @@ export function HolidaySnow() {
     return()=>{cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',visibility);};
   },[]);
   // Keep the playfield and dedicated viewing pages free of falling decoration.
-  if(pathname.startsWith('/games') || pathname.startsWith('/quiz') || pathname.startsWith('/watch/') || pathname.startsWith('/movie/') || pathname.startsWith('/admin'))return null;
+  if(pathname.startsWith('/games') || pathname.startsWith('/quiz') || pathname.startsWith('/watch/') || pathname.startsWith('/movie/') || pathname.startsWith('/admin') || pathname.startsWith('/trees/'))return null;
   function toggle(){const next=!enabled;setEnabled(next);try{localStorage.setItem('bantan-holiday-snow',next?'on':'off');}catch{/* The toggle still works for this visit. */}}
   return <>
     {enabled&&<div className={`holiday-snow ${hidden?'holiday-snow-paused':''}`} aria-hidden="true">{Array.from({length:22},(_,i)=><i key={i} style={{left:`${(i*47+9)%100}%`,width:i%4===0?4:2,height:i%4===0?4:2,animationDuration:`${18+i%7*2}s`,animationDelay:`-${i*1.7}s`,opacity:i%4===0?.45:.24}}/>)}</div>}

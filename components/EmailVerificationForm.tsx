@@ -1,5 +1,6 @@
 'use client';
 import { type FormEvent, useEffect, useState } from 'react';
+import { UIIcon } from '@/components/UIIcon';
 
 export type VerificationChallenge = {
   verificationRequired: true;
@@ -48,7 +49,7 @@ export function EmailVerificationForm({initial,nextPath,onBack}:{initial:Verific
   }
 
   return <div className="auth-card verification-card">
-    <span className="verification-mail" aria-hidden="true">✉</span>
+    <span className="verification-mail" aria-hidden="true"><UIIcon name="mail" size={30}/></span>
     <p className="eyebrow">EMAIL VERIFICATION</p>
     <h1>Имэйлээ баталгаажуулъя.</h1>
     <p className="auth-sub">{challenge.sent?'6 оронтой кодыг дараах хаяг руу илгээлээ:':'Кодыг дараах хаяг руу илгээх шаардлагатай:'}<br/><strong className="verification-address">{challenge.email}</strong></p>

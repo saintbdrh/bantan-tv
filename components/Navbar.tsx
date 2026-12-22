@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { UIIcon } from '@/components/UIIcon';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { SantaHat } from '@/components/HolidayDetails';
@@ -119,7 +120,7 @@ export function Navbar() {
             aria-expanded={searchOpen}
             onClick={() => setSearchOpen((v) => !v)}
           >
-            ⌕
+            <UIIcon name="search"/>
           </button>
           <AccountButton />
           <button
@@ -130,7 +131,7 @@ export function Navbar() {
             className="icon-button mobile-only"
             onClick={() => setMobileOpen((p) => !p)}
           >
-            {mobileOpen ? '×' : '☰'}
+            <UIIcon name={mobileOpen?'close':'menu'}/>
           </button>
         </div>
       </div>

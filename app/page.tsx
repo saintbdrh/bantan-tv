@@ -51,7 +51,7 @@ export default async function HomePage() {
         </section>
 
         <CommunityLinks />
-        {gameMovies.length > 0 && <GamesSection movies={gameMovies} />}
+        <GamesSection movies={gameMovies} />
 
         {genreRows.map(({ genre, movies: list }) => (
           <section className="section" key={genre.slug}>

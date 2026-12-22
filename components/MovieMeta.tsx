@@ -1,6 +1,7 @@
 import type { Movie } from '@/types';
+import { UIIcon } from '@/components/UIIcon';
 
-/** Age rating, IMDb score and year, e.g. [+12] ★ 7.4 IMDb · 2023 */
+/** Age rating, IMDb score and year. */
 export function MovieMeta({
   movie,
   extra = [],
@@ -22,7 +23,7 @@ export function MovieMeta({
       )}
       {movie.imdb ? (
         <span className="imdb-score" title="IMDb үнэлгээ">
-          <span aria-hidden="true">★</span> {movie.imdb.toFixed(1)} <span className="imdb-label">IMDb</span>
+          <UIIcon name="star" size={14}/> {movie.imdb.toFixed(1)} <span className="imdb-label">IMDb</span>
         </span>
       ) : null}
       {movie.year ? <span>{movie.year}</span> : null}

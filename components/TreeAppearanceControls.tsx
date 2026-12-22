@@ -1,5 +1,7 @@
 'use client';
 
+import { UIIcon } from '@/components/UIIcon';
+
 import { useState } from 'react';
 import { TreeArt } from '@/components/TreeArt';
 import { TreeEditorDialog } from '@/components/TreeEditorDialog';
@@ -62,7 +64,7 @@ export function TreeAppearanceControls({appearance,localOnly,busy,onSave}: {
               <TreeArt mini community appearance={p.appearance}/>
             </span>
             <span className="tree-preset-name">{p.name}</span>
-            {sameAppearance(draft,p.appearance)&&<span className="tree-preset-check" aria-hidden="true">✓</span>}
+            {sameAppearance(draft,p.appearance)&&<span className="tree-preset-check" aria-hidden="true"><UIIcon name="check" size={15}/></span>}
           </button>)}
         </div>
         <details className="tree-advanced" open={advanced} onToggle={e=>setAdvanced(e.currentTarget.open)}>

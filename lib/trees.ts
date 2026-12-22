@@ -1,6 +1,6 @@
 export const ORNAMENTS = {
-  bauble:'🔴', gift:'🎁', heart:'❤️', bell:'🔔', snow:'❄️', letter:'💌', star:'⭐',
-  crystal:'💎', lantern:'🏮', candy:'🍭', comet:'☄️', globe:'🔮', ribbon:'🎀'
+  bauble:'Бөмбөлөг', gift:'Бэлэг', heart:'Зүрх', bell:'Хонх', snow:'Цас', letter:'Захидал', star:'Од',
+  crystal:'Болор', lantern:'Дэнлүү', candy:'Чихэр', comet:'Сүүлт од', globe:'Цасан бөмбөлөг', ribbon:'Тууз'
 } as const;
 export type OrnamentKind = keyof typeof ORNAMENTS;
 export type Tree = { id: string; user_id: string|null; title: string; name: string; count: number; appearance?: TreeAppearance };

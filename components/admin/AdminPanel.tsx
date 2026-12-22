@@ -4,6 +4,7 @@
    so the admin page does not spend Cloudflare Images transformations. */
 
 import Link from 'next/link';
+import { UIIcon } from '@/components/UIIcon';
 import { useMemo, useState } from 'react';
 import type { AdminUser } from '@/lib/admin';
 import type { AdminBookingRow, AdminStats, AdminUserRow, HeroSetting } from '@/lib/admin-data';
@@ -352,7 +353,7 @@ function HeroEditor({ movies, hero, autoHeroIds }: { movies: AdminMovie[]; hero:
                         onClick={() => setSelected((list) => list.filter((x) => x !== id))}
                         aria-label="Хасах"
                       >
-                        ✕
+                        <UIIcon name="close" size={16}/>
                       </button>
                     </div>
                   </li>

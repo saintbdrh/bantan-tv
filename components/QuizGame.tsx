@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- posters load straight from R2/Drive. */
 
 import Link from 'next/link';
+import { UIIcon } from '@/components/UIIcon';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { buildQuestions, grade, publicQuestion, CATEGORY_LABELS, DIFFICULTY_LABELS, QUESTION_MS, ROUND_SIZE, STREAK_FROM, TYPE_LABELS, type PublicQuestion, type Question, type QuizMovie } from '@/lib/quiz';
 
@@ -188,7 +189,7 @@ export function QuizGame({ movies }: { movies: QuizMovie[] }) {
   const share = async () => {
     if (!run) return;
     const label = mode === 'daily' && daily ? `өдрийн сорил ${daily.day}` : 'кино сорил';
-    const text = `🎬 Bantan TV ${label}: ${run.correct}/${run.total} зөв · ${run.score.toLocaleString()} оноо${run.bestStreak >= STREAK_FROM ? ` · 🔥${run.bestStreak} дараалан` : ''}\nТа хэдийг авах вэ? https://www.bantan.tv/quiz`;
+    const text = `Bantan TV ${label}: ${run.correct}/${run.total} зөв · ${run.score.toLocaleString()} оноо${run.bestStreak >= STREAK_FROM ? ` · ${run.bestStreak} дараалан` : ''}\nТа хэдийг авах вэ? https://www.bantan.tv/quiz`;
     try {
       if (navigator.share) await navigator.share({ text });
       else { await navigator.clipboard.writeText(text); setCopied(true); }
@@ -227,7 +228,7 @@ export function QuizGame({ movies }: { movies: QuizMovie[] }) {
               <li><strong>15 сек</strong> асуулт бүрт</li>
               <li><strong>+100</strong> зөв хариулт</li>
               <li><strong>+10/сек</strong> үлдсэн секунд бүрт</li>
-              <li><strong>🔥 +50</strong> {STREAK_FROM} ба түүнээс дээш дараалан</li>
+              <li><strong>+50</strong> {STREAK_FROM} ба түүнээс дээш дараалан</li>
             </ul>
           </div>
         )}
@@ -238,7 +239,7 @@ export function QuizGame({ movies }: { movies: QuizMovie[] }) {
               <span className="quiz-chip">{mode === 'daily' ? 'Өдрийн сорил' : 'Дасгал'}</span>
               <span>Асуулт <strong>{served.index + 1}</strong>/{run.total}</span>
               <span>Оноо <strong key={run.score} className="quiz-pop">{run.score.toLocaleString()}</strong></span>
-              {run.streak >= 2 && <span className="quiz-streak">🔥 {run.streak}</span>}
+              {run.streak >= 2 && <span className="quiz-streak"><UIIcon name="trend" size={15}/> {run.streak}</span>}
             </div>
             <div className="quiz-progress" aria-hidden="true">{Array.from({ length: run.total }, (_, i) => <span key={i} className={i < served.index ? 'done' : i === served.index ? 'now' : ''} />)}</div>
             <div className={`quiz-timer${share01 < 0.3 && !feedback ? ' is-low' : ''}`} role="timer" aria-label={`${Math.ceil(leftMs / 1000)} секунд үлдлээ`}>
@@ -265,7 +266,7 @@ export function QuizGame({ movies }: { movies: QuizMovie[] }) {
             </div>
             {feedback && (
               <div className={`quiz-feedback${feedback.correct ? ' is-correct' : ''}`} role="status">
-                <strong>{feedback.correct ? (run.streak >= STREAK_FROM ? `🔥 ${run.streak} дараалан!` : 'Зөв!') : feedback.timedOut ? 'Хугацаа дууслаа' : 'Буруу'}</strong>
+                <strong>{feedback.correct ? (run.streak >= STREAK_FROM ? `${run.streak} дараалан!` : 'Зөв!') : feedback.timedOut ? 'Хугацаа дууслаа' : 'Буруу'}</strong>
                 <span>{feedback.correct ? `+${feedback.points} оноо` : `Зөв хариулт: ${q.choices[feedback.answerIndex]}`}</span>
                 {typeof feedback.rate === 'number' && <span className="quiz-rate">Тоглогчдын {feedback.rate}% зөв хариулсан</span>}
                 {feedback.fact && <p className="quiz-fact"><b>Мэдсэн үү?</b> {feedback.fact}</p>}
@@ -280,10 +281,10 @@ export function QuizGame({ movies }: { movies: QuizMovie[] }) {
             <p className="eyebrow">{mode === 'daily' ? 'ӨДРИЙН СОРИЛ ДУУСЛАА' : 'ДАСГАЛ ДУУСЛАА'}</p>
             <strong className="quiz-final">{run.score.toLocaleString()}</strong>
             <p>оноо · {run.correct}/{run.total} зөв · шилдэг цуваа {run.bestStreak}</p>
-            <p className="quiz-verdict">{run.correct >= 9 ? 'Жинхэнэ кино мастер! 🏆' : run.correct >= 7 ? 'Гайхалтай! Кино сайн мэддэг юм байна.' : run.correct >= 4 ? 'Сайн байна. Дахиад нэг оролдоод үзээрэй!' : 'Bantan TV-г илүү их үзэх цаг боллоо 😉'}</p>
+            <p className="quiz-verdict">{run.correct >= 9 ? 'Жинхэнэ кино мастер!' : run.correct >= 7 ? 'Гайхалтай! Кино сайн мэддэг юм байна.' : run.correct >= 4 ? 'Сайн байна. Дахиад нэг оролдоод үзээрэй!' : 'Bantan TV-г илүү их үзэх цаг боллоо'}</p>
             {mode === 'daily' && daily?.rank && <p className="quiz-rank">Өнөөдөр {daily.players} тоглогчоос <strong>{daily.rank}-р</strong> байр</p>}
             <div className="community-actions">
-              <button type="button" className="live-button" onClick={() => void share()}>{copied ? 'Хуулагдлаа ✓' : 'Дүнгээ хуваалцах'}</button>
+              <button type="button" className="live-button" onClick={() => void share()}>{copied ? 'Хуулагдлаа' : 'Дүнгээ хуваалцах'}</button>
               <button type="button" className="ghost-button" onClick={() => void begin('practice')} disabled={busy}>Дасгал тоглох</button>
               <button type="button" className="ghost-button" onClick={exit}>Цэс рүү</button>
             </div>

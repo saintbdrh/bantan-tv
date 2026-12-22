@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { canOptimize } from '@/lib/images';
 import { Movie } from '@/types';
+import { GameArtwork, GameCategoryIcon } from '@/components/GameArtwork';
+import { UIIcon } from '@/components/UIIcon';
 
 type GameMovie = Pick<Movie, 'id' | 'title' | 'localTitle' | 'description' | 'year' | 'genres' | 'poster' | 'backdrop'>;
 
@@ -31,22 +33,25 @@ function pickChoices(movies: GameMovie[], answer: GameMovie): GameMovie[] {
 /** The quiz lives on /quiz (daily challenge, practice rounds, leaderboard). */
 function QuizTeaser() {
   return (
-    <article className="game-card quiz-teaser">
+    <article className="game-card quiz-teaser game-card--quiz">
+      <div className="game-card-content">
       <div className="game-card-top">
-        <span className="game-icon" aria-hidden="true"></span>
+        <span className="game-icon"><GameCategoryIcon kind="quiz"/></span>
         <span className="game-count">ӨДРИЙН СОРИЛ</span>
       </div>
       <h3 className="game-card-title">Кино мэдлэгээ сорь</h3>
-      <p className="game-card-copy">Холливуд, солонгос, анимэ, монгол кино — өдөр бүр шинэ 10 асуулт, амархнаас хэцүү рүү. 15 секундэд хариулж, өдрийн шилдэг болоорой.</p>
+      <p className="game-card-copy">Өдөр бүр шинэ 10 асуултад хариулж, киноны мэдлэгээрээ өрсөлдөөрэй.</p>
       <ul className="quiz-teaser-points">
-        <li>⏱ 15 сек</li>
-        <li>🔥 Цувааны бонус</li>
-        <li>🏆 Өдрийн самбар</li>
+        <li><UIIcon name="clock" size={14}/>15 сек</li>
+        <li><UIIcon name="trend" size={14}/>Цувааны бонус</li>
+        <li><UIIcon name="trophy" size={14}/>Өдрийн самбар</li>
       </ul>
       <div className="quiz-teaser-actions">
         <Link href="/quiz" className="game-action">Өнөөдрийн сорил →</Link>
         <Link href="/quiz" className="quiz-teaser-link">Дасгал тоглох</Link>
       </div>
+      </div>
+      <div className="game-card-art"><GameArtwork kind="quiz"/></div>
     </article>
   );
 }
@@ -75,14 +80,17 @@ function PosterGame({ movies }: { movies: GameMovie[] }) {
   };
 
   return (
-    <article className="game-card">
+    <article className={`game-card game-card--poster${target?' game-card--playing':''}`}>
+      <div className="game-card-content">
       <div className="game-card-top">
-        <span className="game-icon" aria-hidden="true"></span>
+        <span className="game-icon"><GameCategoryIcon kind="poster"/></span>
         <span className="game-count">ПОСТЕРООС ТАА</span>
       </div>
       <h3 className="game-card-title">Ямар кино вэ?</h3>
       <p className="game-card-copy">Постерыг хараад зөв киног сонгоорой.</p>
-      <p className="game-score" aria-live="polite">Оноо: {score} / {answered}</p>
+      {target && <p className="game-score" aria-live="polite">Оноо: {score} / {answered}</p>}
+      </div>
+      {!target && <div className="game-card-art"><GameArtwork kind="poster"/></div>}
 
       {target ? (
         <div className="game-question">
@@ -120,7 +128,7 @@ function PosterGame({ movies }: { movies: GameMovie[] }) {
           )}
         </div>
       ) : (
-        <button type="button" className="game-action" onClick={start} disabled={!posterMovies.length}>
+        <button type="button" className="game-action game-start" onClick={start} disabled={!posterMovies.length}>
           {posterMovies.length ? 'Тоглож эхлэх' : 'Постер алга байна'}
         </button>
       )}
@@ -130,7 +138,7 @@ function PosterGame({ movies }: { movies: GameMovie[] }) {
 
 export function GamesSection({ movies }: { movies: GameMovie[] }) {
   return (
-    <section className="section" id="games">
+    <section className="section movie-games-section" id="games">
       <div className="container">
         <div className="section-header">
           <div>

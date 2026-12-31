@@ -1,11 +1,29 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth';
 import { saveBooking, BookingPayload } from '@/lib/bookings';
+import { logSecurityEvent } from '@/lib/events';
+import { clientIp } from '@/lib/ratelimit';
 
 export async function POST(req: NextRequest) {
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: 'Нэвтэрсэн байх шаардлагатай.' }, { status: 401 });
+  }
+
+  // CSRF guard: reject a cross-site write. If an Origin is present its host must match
+  // the request's own host; a missing Origin is allowed (some same-origin/non-browser
+  // clients omit it). Host comparison works in dev, staging and prod without config.
+  const origin = req.headers.get('origin');
+  if (origin) {
+    let originHost = '';
+    try {
+      originHost = new URL(origin).host;
+    } catch {
+      originHost = '\0'; // unparseable Origin -> never matches -> rejected
+    }
+    if (originHost !== req.headers.get('host')) {
+      return NextResponse.json({ error: 'Cross-site request rejected.' }, { status: 403 });
+    }
   }
 
   let body: Partial<BookingPayload>;
@@ -20,8 +38,18 @@ export async function POST(req: NextRequest) {
   const advertiserEmail = String(body.advertiserEmail ?? session.email).trim();
   const days = Array.isArray(body.days) ? body.days.map(String) : [];
   const pricingType = body.pricingType === 'peak' ? 'peak' : 'free';
-  const price = Number(body.totalPrice);
-  const totalPrice = Number.isFinite(price) ? price : 0;
+
+  // Price sanity check. The price is still client-supplied; this only rejects impossible
+  // values (negative / non-finite / absurd) and records the attempt, so garbage like a
+  // negative total can't be stored. It does NOT catch a plausible-but-wrong price.
+  // TODO: compute totalPrice server-side from bantan's real rate card and ignore the
+  // client's figure -- that is the authoritative fix for price integrity.
+  const PRICE_CEILING = 100_000_000;
+  const totalPrice = Number(body.totalPrice ?? 0);
+  if (!Number.isFinite(totalPrice) || totalPrice < 0 || totalPrice > PRICE_CEILING) {
+    logSecurityEvent(clientIp(req), 'price.tampered', { email: session.email, sent: body.totalPrice });
+    return NextResponse.json({ error: 'Үнийн дүн буруу байна.' }, { status: 400 });
+  }
 
   if (!advertiserName || !advertiserPhone || !advertiserEmail) {
     return NextResponse.json(
